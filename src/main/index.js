@@ -14,20 +14,21 @@ import fs from 'node:fs'
 import os from 'node:os'
 import path from 'node:path'
 import contributors from '../../contributors.json' with { type: 'json' }
-import { fileNameOf, keepOwned, readList, recommended } from '../core/models.js'
+import { localeFor } from '../core/locales.js'
+import { bestFor, fileNameOf, keepOwned, readList, recommended } from '../core/models.js'
 import { Session } from '../core/session.js'
 import { DEFAULTS, parseSettings } from '../core/settings.js'
 import { day, toText } from '../core/transcript.js'
 import { LINKS } from '../shared/links.js'
-import { isTarget, needsTranslation } from '../shared/languages.js'
-import { STRINGS } from '../shared/strings.js'
+import { isLocaleCode, isTarget, needsTranslation } from '../shared/languages.js'
 import { DownloadError, download } from './download.js'
 import { ChatTranslationEngine, SpeechEngine, TranslationEngine } from './engines.js'
+import { LocaleStore } from './locale-store.js'
 import { MainWindow } from './main-window.js'
 import { MenuBar } from './menu-bar.js'
 import { loadList, saveList } from './model-list.js'
 import { ModelStore } from './model-store.js'
-import { fetchJson } from './online.js'
+import { fetchJson, onMain } from './online.js'
 import { ORIGIN, registerPages, servePages } from './pages.js'
 import { reopenAfterQuit, replaceApp } from './replace-app.js'
 import { loadSettings, saveSettings } from './settings-file.js'
@@ -58,18 +59,30 @@ else app.whenReady().then(run)
 
 function run() {
   const settingsFile = path.join(app.getPath('userData'), 'settings.json')
-  const system = app.getPreferredSystemLanguages().map((tag) => tag.split('-')[0])
-  const uiLanguage = system[0] === 'my' ? 'my' : 'en'
+  /** Electron's own requests follow the proxy settings of the system. @param {string} url @param {RequestInit} init */
+  const request = (url, init) => net.fetch(url, init)
+  const locales = new LocaleStore({
+    bundled: path.resolve(import.meta.dirname, '../../locales'),
+    folder: path.join(app.getPath('userData'), 'locales'),
+    version: app.getVersion(),
+    request,
+  })
+  const tags = app.getPreferredSystemLanguages()
+  const uiLanguage = localeFor(tags[0], locales.codes)
+  const system = tags.map((tag) => tag.split('-')[0])
   // Most speech in videos and calls is English, so an English system says nothing about the reader.
   const target = system.filter((code) => code !== 'en').find(isTarget) ?? DEFAULTS.target
 
   const memory = os.totalmem() / 2 ** 30
   const listFile = path.join(app.getPath('userData'), 'model-list.json')
 
+  const settings = loadSettings(settingsFile, { ...DEFAULTS, uiLanguage, target })
   /** @type {AppState} */
   const state = {
     version: app.getVersion(),
-    settings: loadSettings(settingsFile, { ...DEFAULTS, uiLanguage, target }),
+    settings,
+    locale: locales.get(settings.uiLanguage),
+    locales: locales.choices,
     contributors: contributors.people,
     update: null,
     models: {
@@ -93,7 +106,7 @@ function run() {
   /** The models that did not start, so we do not try the same ones again and again. */
   let failedKey = ''
   let startWhenReady = false
-  const text = () => STRINGS[state.settings.uiLanguage]
+  const text = () => state.locale.texts
 
   servePages()
   allowOnlyOurPages()
@@ -135,8 +148,13 @@ function run() {
   function change(next) {
     const before = state.settings
     const settings = parseSettings({ ...before, ...next }, before)
+    const { uiLanguage: chosen } = settings
+    // During the setup, somebody who reads the app in Thai gets the models for Thai. English says
+    // nothing about the reader, because most people know the word for it.
+    const isSetup = !state.models.ready.translation && !next.target && chosen !== before.uiLanguage
+    if (isSetup && chosen !== 'en' && isTarget(chosen)) settings.target = chosen
     saveSettings(settingsFile, settings)
-    update({ settings })
+    update({ settings, locale: locales.get(chosen), locales: locales.choices })
     if (
       settings.speechModel !== before.speechModel ||
       settings.translationModel !== before.translationModel
@@ -175,11 +193,14 @@ function run() {
 
   /** Ids of the best models for this computer and the chosen languages. */
   function recommendedModels() {
-    const { catalogue } = state.models
-    const { language, target } = state.settings
+    const { catalogue, ready } = state.models
+    const { language, target, uiLanguage } = state.settings
+    // Somebody without a model needs one that downloads with a click. Later the best one is enough.
+    const pick = (/** @type {ModelRole} */ role, /** @type {string} */ code) =>
+      (ready[role] ? bestFor : recommended)(role, memory, code, catalogue)?.id ?? ''
     return {
-      speech: recommended('speech', memory, language, catalogue)?.id ?? '',
-      translation: recommended('translation', memory, target, catalogue)?.id ?? '',
+      speech: pick('speech', language),
+      translation: pick('translation', target === 'none' ? uiLanguage : target),
     }
   }
 
@@ -192,12 +213,9 @@ function run() {
     return roles.filter((role) => !models.ready[role]).map((role) => models.recommended[role])
   }
 
-  /** Electron's own requests follow the proxy settings of the system. @param {string} url @param {RequestInit} init */
-  const request = (url, init) => net.fetch(url, init)
-
   /** Gets the newest models.json. The app does this only when somebody asks. */
   async function updateList() {
-    const data = await fetchJson('models.json', request).catch((error) => {
+    const data = await fetchJson(onMain('models.json'), request).catch((error) => {
       console.error('model list:', error)
       return null
     })
@@ -538,6 +556,22 @@ function run() {
     save,
     clear,
     updateList,
+    onlineLocales: () =>
+      locales.online().catch((error) => {
+        console.error('languages:', error)
+        return null
+      }),
+    async fetchLocale(code) {
+      if (!isLocaleCode(code)) return false
+      try {
+        await locales.fetch(code)
+      } catch (error) {
+        console.error('language:', error)
+        if (!locales.codes.includes(code)) return false
+      }
+      change({ uiLanguage: code })
+      return true
+    },
     checkUpdate: () => updates.check(),
     async chooseModel() {
       const { filePaths } = await dialog.showOpenDialog({

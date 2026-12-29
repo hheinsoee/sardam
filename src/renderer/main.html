@@ -26,7 +26,11 @@
       </nav>
       <span class="space"></span>
       <button id="open-update" class="primary" hidden></button>
-      <button id="ui-language"></button>
+      <label class="pick">
+        <i data-icon="globe"></i>
+        <select id="app-language"></select
+        ><i data-icon="chevron-down" class="more"></i>
+      </label>
     </header>
 
     <main id="page-transcript">
@@ -75,8 +79,10 @@
       <p id="setupText" data-t="setupText"></p>
       <button id="get" class="primary"></button>
       <h2><i data-icon="audio-lines"></i><span data-t="speechModel"></span></h2>
+      <p id="none-for-speech" class="none-for"></p>
       <ul id="speech" class="models"></ul>
       <h2><i data-icon="languages"></i><span data-t="translationModel"></span></h2>
+      <p id="none-for-translation" class="none-for"></p>
       <ul id="translation" class="models"></ul>
       <div class="actions">
         <button id="refresh"><i data-icon="refresh-cw"></i><span data-t="refresh"></span></button>
@@ -160,6 +166,19 @@
       <form method="dialog">
         <button data-t="later"></button>
         <button type="button" id="update-go" class="primary" autofocus></button>
+      </form>
+    </dialog>
+
+    <dialog id="languages" aria-labelledby="languages-title">
+      <h1 id="languages-title" data-t="appLanguage"></h1>
+      <p data-t="appLanguageText"></p>
+      <div id="all-languages" class="actions"></div>
+      <p id="languages-news" role="status"></p>
+      <form method="dialog">
+        <button type="button" data-link="translate">
+          <i data-icon="languages"></i><span data-t="translateApp"></span>
+        </button>
+        <button type="button" id="close-languages" class="primary" data-t="close"></button>
       </form>
     </dialog>
   </body>

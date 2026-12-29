@@ -4,7 +4,7 @@ import fs from 'node:fs/promises'
 import path from 'node:path'
 import { INSTALLERS, newerReleases } from '../core/releases.js'
 import { DownloadError, download, sha256 } from './download.js'
-import { fetchJson } from './online.js'
+import { fetchJson, onMain } from './online.js'
 
 const COMPUTER = `${process.platform}-${process.arch}`
 
@@ -36,7 +36,7 @@ export class Updates {
   async check() {
     if (this.current && this.current.step !== 'new') return 'new' // do not disturb a download
     try {
-      const data = await fetchJson('releases.json', this.request)
+      const data = await fetchJson(onMain('releases.json'), this.request)
       const releases = newerReleases(data, this.version, COMPUTER)
       const size = releases[0]?.files?.[COMPUTER].size
       this.current = size ? { releases, step: 'new', received: 0, size, problem: null } : null

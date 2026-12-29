@@ -1,7 +1,22 @@
 // The contract between the parts. Keep docs/architecture.md in step with this file.
 import type { LanguageCode, TargetCode } from './languages.js'
 import type { LINKS } from './links.js'
-import type { UiLanguage } from './strings.js'
+import type en from '../../locales/en.json' with { type: 'json' }
+
+/** Every text the user sees, by key. The keys are those of locales/en.json. */
+export type Texts = (typeof en)['texts']
+/** One file of locales/. */
+export interface Locale {
+  /** The language in its own words. */
+  name: string
+  texts: Texts
+  /** Names of languages, where the system does not know them in this language. */
+  languages: Partial<Record<string, string>>
+}
+export interface LocaleChoice {
+  code: string
+  name: string
+}
 
 export type AudioSource = 'system' | 'microphone'
 
@@ -33,7 +48,8 @@ export interface Translator {
 }
 
 export interface Settings {
-  uiLanguage: UiLanguage
+  /** The language of the app itself: a standard code (BCP 47) with a file in locales/. */
+  uiLanguage: string
   /** What people speak. */
   language: LanguageCode
   /** What they are translated into. 'none' shows captions in the spoken language. */
@@ -59,7 +75,7 @@ export interface Release {
   version: string
   date: string
   /** English is shown where a translation is missing. */
-  changes: { en: string[] } & Partial<Record<UiLanguage, string[]>>
+  changes: { en: string[] } & Partial<Record<string, string[]>>
   /** By kind of computer, such as 'darwin-arm64'. Missing until the installers are online. */
   files?: Record<string, { size: number; sha256: string }>
 }
@@ -101,7 +117,7 @@ export interface CatalogueModel {
   /** Codes of the languages it was tried with and is good at. For speech what is spoken, else the target. */
   recommend_lang?: string[]
   /** Why somebody would choose it. English is shown where a translation is missing. */
-  about: { en: string } & Partial<Record<UiLanguage, string>>
+  about: { en: string } & Partial<Record<string, string>>
 }
 /** A model file on this computer. */
 export interface Model {
@@ -125,7 +141,7 @@ export interface ModelState {
   installed: Model[]
   /** The model in use for each role, or null when it still has to be added. */
   ready: Record<ModelRole, Model | null>
-  /** By role: the id of the model that suits this computer best, or empty. */
+  /** By role: the id of the best model for this computer and the chosen language, or empty. */
   recommended: Record<ModelRole, string>
   /** What the one big button downloads. Empty when nothing is missing. */
   needed: string[]
@@ -142,6 +158,10 @@ export type EngineState = 'waiting for models' | 'loading' | 'ready' | 'failed'
 export interface AppState {
   version: string
   settings: Settings
+  /** The texts of the chosen language. */
+  locale: Locale
+  /** The languages of the app that are on this computer. */
+  locales: LocaleChoice[]
   contributors: Contributor[]
   /** null when this is the newest version, or nobody has looked yet. */
   update: Update | null
@@ -192,6 +212,10 @@ export interface MainBridge {
   openModelPage(id: string): void
   /** Fetches the newest models.json. The answer is the names of the new models, or why it failed. */
   updateList(): Promise<string[] | 'no connection' | 'too new'>
+  /** The languages of the app on GitHub, or null without a connection. */
+  onlineLocales(): Promise<LocaleChoice[] | null>
+  /** Gets the newest texts and uses them. False when that failed. */
+  fetchLocale(code: string): Promise<boolean>
   checkUpdate(): Promise<'new' | 'newest' | 'no connection'>
   downloadUpdate(): void
   stopUpdate(): void

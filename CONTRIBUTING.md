@@ -9,6 +9,13 @@ and good bug reports count too.
 Start with `pnpm install` and `pnpm check`. The rules that must not be broken, such as never saving
 sound, are in [AGENTS.md](AGENTS.md).
 
+## Most wanted: a speech model that understands Burmese
+
+Whisper understands spoken Burmese badly. If you know or can train a better model, please add it. It
+must be a Whisper model in the format of whisper.cpp (`.bin`). Put `"recommend_lang": ["my"]` in its
+entry, and the app offers it first to everybody who chooses Burmese as the spoken language. The same
+works for every other language.
+
 ## Add a model
 
 The list in the app is the file [`models.json`](models.json). You do not need to write code.
@@ -59,12 +66,22 @@ pull request where you think it belongs.
 ## Add a spoken language
 
 Whisper and the translation model must both know it. Add it to `src/shared/languages.js`, and its
-Burmese name to `src/shared/strings.js`. If the language has its own full stop, or no spaces between
+Burmese name to `languages` in `locales/my.json`. If the language has its own full stop, or no spaces between
 words, add its rules and a test to `src/core/live-text.js`.
 
 ## Translate the app
 
-All texts are in `src/shared/strings.js`. Copy the `en` block, translate it, and add it to `STRINGS`.
+Every text is in [`locales/`](locales), one JSON file for each language. You do not need to write code.
+
+1. Copy `locales/en.json`. The file name is the standard code of your language (BCP 47), such as
+   `th.json`, `pt-BR.json` or `zh-Hant.json`.
+2. Write the language in its own words in `name`, such as `ไทย`. Translate the texts, not the keys.
+   You can leave some out: the app shows those in English.
+3. `languages` holds names of languages. Fill it in only where the app shows them in English.
+4. Run `pnpm check`, then `pnpm dev` to see your texts, and open a pull request.
+
+People get your language as soon as it is merged: **More languages…** in the app reads this folder
+from GitHub. The next version brings it along.
 
 ## Report a problem
 

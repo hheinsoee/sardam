@@ -1,9 +1,8 @@
 /** @import { AppState, Line, Settings } from '../shared/types.js' */
 import { TEXT_SIZES, WIDTH } from '../core/settings.js'
 import { isLanguage, isTarget } from '../shared/languages.js'
-import { STRINGS } from '../shared/strings.js'
 import { SourceError, listen } from './capture.js'
-import { $, fillLanguages, label, make, translatePage } from './dom.js'
+import { $, fillLanguages, isNewLocale, label, make, translatePage } from './dom.js'
 
 const { bridge } = window
 const { body } = document
@@ -20,7 +19,7 @@ const NO_SOUND_AFTER = 15_000
 const SHOW_PROBLEM_FOR = 8_000
 
 let state = await bridge.state()
-const text = () => STRINGS[state.settings.uiLanguage]
+const text = () => state.locale.texts
 
 /** Stops listening. null when we are not listening. @type {(() => void) | null} */
 let stop = null
@@ -120,14 +119,14 @@ function applyLook({ textSize, width, showOriginal, language, target: to }) {
   toEnd()
 }
 
-/** @param {AppState} next @param {boolean} [isFirst] */
-function applyState(next, isFirst = false) {
+/** @param {AppState} next */
+function applyState(next) {
   const before = state.settings
   state = next
-  if (isFirst || before.uiLanguage !== next.settings.uiLanguage) {
+  if (isNewLocale(next)) {
     const t = text()
-    translatePage(next.settings.uiLanguage)
-    fillLanguages(spoken, target, next.settings.uiLanguage)
+    translatePage(next)
+    fillLanguages(spoken, target, next)
     label('spoken', t.spokenLanguage)
     label('target', t.translateTo)
     label('smaller', t.smaller)
@@ -299,4 +298,4 @@ plate.onpointerup = plate.onpointercancel = async () => {
 }
 
 body.dataset.anchor = state.settings.place?.anchor ?? 'bottom'
-applyState(state, true)
+applyState(state)

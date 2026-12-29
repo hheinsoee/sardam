@@ -95,6 +95,28 @@ footer {
 .space {
   flex: 1;
 }
+.pick {
+  -webkit-app-region: no-drag;
+  position: relative;
+}
+.pick .icon {
+  position: absolute;
+  top: 9px;
+  inset-inline-start: 11px;
+  pointer-events: none;
+}
+.pick .more {
+  top: 10px;
+  inset-inline: auto 9px;
+  width: 14px;
+}
+.pick select {
+  padding-inline: 35px 28px;
+  appearance: none;
+}
+.pick select:hover {
+  background: var(--control-hover);
+}
 
 button,
 select {
@@ -226,25 +248,25 @@ main p {
 .stop > .icon {
   position: absolute;
   top: 23px;
-  left: 14px;
+  inset-inline-start: 14px;
 }
 .stop > .more {
-  right: 10px;
-  left: auto;
+  inset-inline: auto 10px;
   width: 14px;
   pointer-events: none;
 }
 .stop span {
   position: absolute;
   top: 10px;
-  left: 42px;
+  inset-inline-start: 42px;
   font-size: 12px;
   pointer-events: none;
 }
 .stop select {
   width: 100%;
   height: 100%;
-  padding: 24px 26px 4px 42px;
+  padding-block: 24px 4px;
+  padding-inline: 42px 26px;
   border: 0;
   border-radius: 11px;
   background: none;
@@ -380,13 +402,25 @@ h3 {
   line-height: 1.6;
 }
 .tag {
-  margin-left: 8px;
+  margin-inline-start: 8px;
   padding: 2px 8px;
   border-radius: 6px;
   background: var(--gold);
   color: var(--on-gold);
   font-size: 12px;
   line-height: 1.8;
+}
+.none-for {
+  color: var(--text);
+}
+[dir='rtl'] .to {
+  transform: scaleX(-1);
+}
+#all-languages {
+  margin: 14px 0;
+}
+#all-languages small {
+  color: var(--dim);
 }
 .good-for {
   color: var(--text);
@@ -466,7 +500,7 @@ dialog p {
 }
 #changes ul {
   margin: 0 0 10px;
-  padding-left: 20px;
+  padding-inline-start: 20px;
 }
 #update-state {
   margin-top: 8px;

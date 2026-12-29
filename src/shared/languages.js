@@ -1,3 +1,4 @@
+/** @import { Locale } from './types.js' */
 /** @typedef {keyof typeof LANGUAGES} LanguageCode */
 /** @typedef {keyof typeof TARGETS} TargetCode */
 
@@ -44,6 +45,33 @@ export const TARGETS = { ...SHARED, 'zh-Hans': 'zho_Hans', 'zh-Hant': 'zho_Hant'
 export const isLanguage = (value) => typeof value === 'string' && Object.hasOwn(LANGUAGES, value)
 /** @param {unknown} value @returns {value is TargetCode} */
 export const isTarget = (value) => typeof value === 'string' && Object.hasOwn(TARGETS, value)
+
+/** Standard codes only (BCP 47), such as my, pt-BR or zh-Hant. @param {unknown} code @returns {code is string} */
+export function isLocaleCode(code) {
+  if (typeof code !== 'string' || !/^[a-z]{2,3}(-|$)/.test(code)) return false
+  try {
+    // The standard writes tl as fil. Whisper knows it as tl, so both are fine.
+    return isTarget(code) || Intl.getCanonicalLocales(code)[0] === code
+  } catch {
+    return false
+  }
+}
+
+/** The name of a language, in the language of the app. @param {string} code @param {{ settings: { uiLanguage: string }, locale: Locale }} state */
+export const languageName = (code, { settings, locale }) =>
+  locale.languages[code] ??
+  new Intl.DisplayNames([settings.uiLanguage, 'en'], { type: 'language' }).of(code) ??
+  code
+
+/**
+ * The languages for a menu, in alphabetical order.
+ * @template {LanguageCode | TargetCode} T
+ * @param {Record<T, unknown>} table @param {{ settings: { uiLanguage: string }, locale: Locale }} state
+ */
+export const languageList = (table, state) =>
+  /** @type {T[]} */ (Object.keys(table))
+    .map((code) => ({ code, name: languageName(code, state) }))
+    .sort((a, b) => a.name.localeCompare(b.name, state.settings.uiLanguage))
 
 /** What goes between two pieces of text. @param {LanguageCode} code */
 export const joinerOf = (code) => (code === 'ja' || code === 'zh' ? '' : ' ')

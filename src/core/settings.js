@@ -1,5 +1,5 @@
 /** @import { Settings } from '../shared/types.js' */
-import { isLanguage, isTarget } from '../shared/languages.js'
+import { isLanguage, isLocaleCode, isTarget } from '../shared/languages.js'
 
 export const TEXT_SIZES = [18, 20, 22, 25, 28, 32, 38]
 export const WIDTH = { min: 440, max: 1200 }
@@ -35,7 +35,7 @@ export function parseSettings(data, fallback = DEFAULTS) {
     Number.isFinite(p.y) &&
     (p.anchor === 'top' || p.anchor === 'bottom')
   return {
-    uiLanguage: d.uiLanguage === 'my' || d.uiLanguage === 'en' ? d.uiLanguage : fallback.uiLanguage,
+    uiLanguage: isLocaleCode(d.uiLanguage) ? d.uiLanguage : fallback.uiLanguage,
     language: isLanguage(d.language) ? d.language : fallback.language,
     target: isTarget(d.target) || d.target === 'none' ? d.target : fallback.target,
     speechModel: typeof d.speechModel === 'string' ? d.speechModel : fallback.speechModel,

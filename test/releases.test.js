@@ -53,9 +53,9 @@ test('newer releases: numbers, order, other computers and nonsense', () => {
 test('reading a file from our repository tries again, then gives up', async () => {
   let calls = 0
   const flaky = async () => (++calls < 3 ? Promise.reject(new Error('cut')) : Response.json([1]))
-  assert.deepEqual(await fetchJson('models.json', flaky, 1), [1])
+  assert.deepEqual(await fetchJson('https://x', flaky, 1), [1])
   const gone = async () => new Response('', { status: 404 })
-  await assert.rejects(fetchJson('models.json', gone, 1), /404/)
+  await assert.rejects(fetchJson('https://x', gone, 1), /404/)
 })
 
 test('the fetched list of models is kept until the app brings another one', () => {

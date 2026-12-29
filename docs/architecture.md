@@ -60,12 +60,13 @@ load our own files and nothing else.
 models.json    The models the app offers. People add to it (see CONTRIBUTING.md)
 releases.json  What changed in each version. Installed apps read it from the main branch
 contributors.json  The people shown under About
+locales/       Every text the user sees, one file for each language
 src/
   core/        Plain logic, no Electron: segmenter, cutting text, session, settings
   main/        Electron main process: windows, engines, models, downloads
   preload/     The typed bridge between main and windows
   renderer/    The two pages: HTML, CSS and JavaScript
-  shared/      Types, languages, links, every text the user sees
+  shared/      Types, languages, links
 scripts/       Engine builds, model tools, running the app with a sound file
 resources/     Icons, and built engines (engines are not committed)
 site/          Landing page, published by GitHub Pages

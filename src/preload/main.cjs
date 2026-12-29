@@ -22,6 +22,8 @@ const bridge = {
   openModelsFolder: tell('openModelsFolder'),
   openModelPage: tell('openModelPage'),
   updateList: ask('updateList'),
+  onlineLocales: ask('onlineLocales'),
+  fetchLocale: ask('fetchLocale'),
   checkUpdate: ask('checkUpdate'),
   downloadUpdate: tell('downloadUpdate'),
   stopUpdate: tell('stopUpdate'),

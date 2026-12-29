@@ -5,6 +5,7 @@ export const LINKS = {
   website: 'https://hheinsoee.github.io/sardam/',
   findModels: 'https://huggingface.co/models?pipeline_tag=translation&library=gguf',
   contribute: 'https://github.com/hheinsoee/sardam/blob/main/CONTRIBUTING.md',
+  translate: 'https://github.com/hheinsoee/sardam/blob/main/CONTRIBUTING.md#translate-the-app',
   addModel: 'https://github.com/hheinsoee/sardam/blob/main/CONTRIBUTING.md#add-a-model',
   donate: 'https://www.heinsoe.com/support',
 }

@@ -64,7 +64,9 @@ async function tryIt() {
   await press('tab-about')
   await wait(400)
   await picture('main.html', '5-about')
-  await press('ui-language')
+  await main.executeJavaScript(
+    `document.getElementById('app-language').value = 'my'; document.getElementById('app-language').onchange()`,
+  )
   await press('tab-models')
   await wait(500)
   await picture('main.html', '6-models-burmese')

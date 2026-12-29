@@ -27,7 +27,7 @@ same change as the code.
 - Transcripts stay in memory until the user presses Save.
 - No analytics or crash reporting.
 - The app may contact the internet only to download what the user asked for (a model, the newest
-  `models.json`, an update), to open a web page the user clicked, and to read `releases.json` once
+  `models.json`, a language of the app, an update), to open a web page the user clicked, and to read `releases.json` once
   a day. The user can turn the daily check off. No request says anything about the user.
 
 **Security**
@@ -69,7 +69,9 @@ same change as the code.
   can be tested without starting the app.
 - Look up Electron, whisper.cpp and voxnexus-mt.cpp behaviour in their current docs.
   Do not rely on memory: the macOS audio API changed in Electron 39 and again in 45.
-- All text the user sees lives in `src/shared/strings.js`, in Burmese and English.
+- All text the user sees lives in `locales/`, one JSON file for each language. A new text goes into
+  `en.json` and `my.json`. Other languages show English until somebody translates it.
+- Language codes are standard ones (BCP 47): `my`, `pt-BR`, `zh-Hant`.
 - Commit messages: `feat(audio): cut long speech at the quietest point`. Do not
   add a `Co-Authored-By` line.
 - Never put real recordings, transcripts, names or company details in tests,

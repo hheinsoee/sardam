@@ -218,3 +218,22 @@ account with two-factor authentication. GitHub sees the address of each computer
 daily check can be turned off under About.
 
 Tried on 2026-12-29 with two packaged copies in Applications: 0.1.1 became 0.1.2 and opened again.
+
+## D18. The texts of the app are JSON files that anybody can add to
+
+**Choice:** `locales/<code>.json` holds the texts of one language. The app contains every file in the
+folder, and "More languages…" lists the folder through the GitHub API and gets the newest file. Asked
+for by the owner on 2026-12-29.
+
+**How:** English fills the gaps, so an unfinished translation is useful, and a new text never waits
+for translators. Unknown keys and wrong values are ignored, because the file may come from the
+internet. Fetched files are kept for one version of the app: the next one already contains them.
+
+**Codes:** BCP 47, checked by a test. `tl` stays valid beside its new form `fil`, because Whisper
+knows only `tl`.
+
+**The language decides the models:** a model that lists the chosen language in `recommend_lang` is
+offered first and shown at the top. When none does, the page says so and asks for a suggestion.
+During the first setup, choosing the app in Thai also sets the translation to Thai.
+
+**Cost:** the GitHub API answers 60 requests an hour for each address. One press is one request.

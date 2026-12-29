@@ -1,5 +1,6 @@
 /** @import { CatalogueModel, ModelKind, ModelRole } from '../shared/types.js' */
 import list from '../../models.json' with { type: 'json' }
+import { isLocaleCode } from '../shared/languages.js'
 
 /** The models the app offers, best first. They are recognised by SHA-256, never by file name. */
 export const MODELS = /** @type {CatalogueModel[]} */ (list.models)
@@ -54,8 +55,8 @@ export function mistakesIn(entry) {
       'prompt: needs {target} and {text}',
     ],
     [
-      languages === undefined || (Array.isArray(languages) && languages.every(isText)),
-      'recommend_lang: a list of language codes',
+      languages === undefined || (Array.isArray(languages) && languages.every(isLocaleCode)),
+      'recommend_lang: a list of standard language codes (BCP 47), such as my or zh-Hant',
     ],
     [
       isText(about?.en) && !/todo/i.test(about.en) && Object.values(about).every(isText),
@@ -111,6 +112,16 @@ export function recommended(role, memory, language = '', models = MODELS) {
   const fits = options.filter((m) => m.memory * 4 <= memory)
   return fits.find((m) => m.recommend_lang?.includes(language)) ?? fits[0] ?? smallest
 }
+
+/**
+ * The best model for a language, also when it needs an account. Nothing when nobody has recommended one.
+ * @param {ModelRole} role @param {number} memory @param {string} language
+ * @param {CatalogueModel[]} [models]
+ */
+export const bestFor = (role, memory, language, models = MODELS) =>
+  models.find(
+    (m) => m.role === role && m.memory * 4 <= memory && m.recommend_lang?.includes(language),
+  )
 
 /**
  * How to ask a translation model that is not on our list, judged by what its GGUF file says.

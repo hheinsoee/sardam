@@ -1,7 +1,15 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import list from '../models.json' with { type: 'json' }
-import { MODELS, isTwin, keepOwned, mistakesIn, readList, recommended } from '../src/core/models.js'
+import {
+  MODELS,
+  bestFor,
+  isTwin,
+  keepOwned,
+  mistakesIn,
+  readList,
+  recommended,
+} from '../src/core/models.js'
 import { isLanguage, isTarget } from '../src/shared/languages.js'
 
 // These messages are for people who add a model to models.json.
@@ -31,6 +39,7 @@ test('a list from the internet: entries this version cannot use are left out', (
     { ...first, id: 'f', sha256: '0'.repeat(64), page: 'file:///etc/passwd' },
     { ...first, id: 'g', sha256: '1'.repeat(64), about: { en: 'x', my: {} } },
     { ...first, id: 'h', sha256: '2'.repeat(64), recommend_lang: 'my' },
+    { ...first, id: 'i', sha256: '3'.repeat(64), recommend_lang: ['Burmese'] },
     first, // twice
   ]
   assert.deepEqual(readList({ models: [...MODELS, ...wrong] }), MODELS)
@@ -59,6 +68,9 @@ test('the recommended model fits the memory of the computer', () => {
   assert.equal(recommended('speech', 32, 'th', byLanguage)?.id, 'small')
   assert.equal(recommended('speech', 32, 'fr', byLanguage)?.id, 'large')
   assert.equal(recommended('speech', 8, 'ja', byLanguage)?.id, 'middle')
+  assert.equal(bestFor('speech', 32, 'th', byLanguage)?.id, 'small')
+  assert.equal(bestFor('speech', 32, 'fr', byLanguage), undefined)
+  assert.equal(bestFor('translation', 8, 'my')?.id, 'voxnexus-mt-0.6b-q4') // needs an account
   for (const role of /** @type {const} */ (['speech', 'translation'])) {
     assert.ok(recommended(role, 8), `nothing to download for ${role}`)
   }

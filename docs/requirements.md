@@ -32,6 +32,7 @@ Neither should have to send what they listen to to a cloud service.
 | R15 | Let people add models to the list | One entry in `models.json`, without code. A button gets the newest list |
 | R16 | Tell people about a new version | The app shows what changed and updates itself with one button. The daily check can be turned off |
 | R17 | Show who helped | About lists the people in `contributors.json` |
+| R18 | Use the app in one's own language | A language is one JSON file in `locales/`. The app can get new ones from GitHub without an update |
 
 ### Speed
 

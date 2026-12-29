@@ -1,10 +1,9 @@
 /** @import { LINKS } from '../shared/links.js' */
 /** @import { IconName } from './icons.js' */
-/** @import { AppState, Line, MainBridge, ModelProblem, ModelRole } from '../shared/types.js' */
+/** @import { AppState, CatalogueModel, Line, LocaleChoice, MainBridge, ModelProblem, ModelRole } from '../shared/types.js' */
 import { clock } from '../core/transcript.js'
-import { isLanguage, isTarget } from '../shared/languages.js'
-import { STRINGS, languageName } from '../shared/strings.js'
-import { $, fillLanguages, inside, make, translatePage } from './dom.js'
+import { isLanguage, isTarget, languageName } from '../shared/languages.js'
+import { $, fillLanguages, inside, isNewLocale, label, make, translatePage } from './dom.js'
 import { drawIcons, face, icon } from './icons.js'
 
 const bridge = /** @type {MainBridge} */ (/** @type {unknown} */ (window.bridge))
@@ -18,6 +17,8 @@ const clear = /** @type {HTMLButtonElement} */ ($('clear'))
 const checkDaily = /** @type {HTMLInputElement} */ ($('check-daily'))
 
 const updateWindow = /** @type {HTMLDialogElement} */ ($('update'))
+const languagesWindow = /** @type {HTMLDialogElement} */ ($('languages'))
+const appLanguage = /** @type {HTMLSelectElement} */ ($('app-language'))
 
 let state = await bridge.state()
 const VIEWS = /** @type {const} */ (['transcript', 'models', 'about'])
@@ -25,9 +26,7 @@ const VIEWS = /** @type {const} */ (['transcript', 'models', 'about'])
 let view = 'transcript'
 /** The file somebody just chose, when it cannot be used. @type {{ file: string, problem: ModelProblem } | null} */
 let refused = null
-/** The language of the menus. @type {AppState['settings']['uiLanguage'] | null} */
-let menusIn = null
-const text = () => STRINGS[state.settings.uiLanguage]
+const text = () => state.locale.texts
 
 /** @param {Line} line */
 function addLine({ at, original, language: spoken, target: to, translation }) {
@@ -76,7 +75,8 @@ const isRunning = (id) => {
 function drawModels(role) {
   const { catalogue, installed, ready, downloads, recommended } = state.models
   const t = text()
-  const listed = catalogue.filter((m) => m.role === role)
+  const isFirst = (/** @type {CatalogueModel} */ m) => Number(m.id === recommended[role])
+  const listed = catalogue.filter((m) => m.role === role).sort((a, b) => isFirst(b) - isFirst(a))
   const own = installed.filter((m) => m.role === role && !m.id)
   const list = $(role)
   // Rows stay the same elements, so a click is never lost while a download reports its progress.
@@ -106,7 +106,7 @@ function drawModels(role) {
   for (const [index, { id, url, name, about, licence, ...model }] of listed.entries()) {
     const languages = (model.recommend_lang ?? [])
       .filter((code) => isLanguage(code) || isTarget(code))
-      .map((code) => languageName(code, state.settings.uiLanguage))
+      .map((code) => languageName(code, state))
     const show = {
       name,
       about: about[state.settings.uiLanguage] ?? about.en,
@@ -164,6 +164,38 @@ function modelRow() {
   return row
 }
 
+function fillAppLanguages() {
+  appLanguage.replaceChildren(
+    ...state.locales.map(({ code, name }) => new Option(name, code)),
+    make('hr'),
+    new Option(text().moreLanguages, ''),
+  )
+}
+
+/** Shows every language on GitHub. Choosing one gets its newest texts. */
+async function openLanguages() {
+  const news = $('languages-news')
+  $('all-languages').replaceChildren()
+  news.textContent = text().looking
+  languagesWindow.showModal()
+  const online = await bridge.onlineLocales()
+  news.textContent = online ? '' : text().offline
+  /** @param {LocaleChoice} choice */
+  const row = ({ code, name }) => {
+    const button = make('button')
+    const words = make('span', '', name)
+    words.lang = code
+    button.append(words, make('small', '', code))
+    button.onclick = async () => {
+      news.textContent = text().looking
+      if (await bridge.fetchLocale(code)) languagesWindow.close()
+      else news.textContent = text().offline
+    }
+    return button
+  }
+  $('all-languages').replaceChildren(...(online ?? state.locales).map(row))
+}
+
 function statusText() {
   const t = text()
   if (state.engines === 'waiting for models') return t.needModels
@@ -176,7 +208,12 @@ function draw() {
   const t = text()
   const { models, listening, settings, engines } = state
   const isMissing = engines === 'waiting for models'
-  translatePage(settings.uiLanguage)
+  if (isNewLocale(state)) {
+    translatePage(state)
+    fillLanguages(language, target, state)
+    fillAppLanguages()
+    label('app-language', t.appLanguage)
+  }
   for (const name of VIEWS) {
     $(`page-${name}`).hidden = name !== view
     $(`tab-${name}`).ariaSelected = String(name === view)
@@ -187,12 +224,9 @@ function draw() {
   toggle.disabled = engines === 'loading' || engines === 'failed'
   $('dot').className = engines === 'ready' ? 'good' : engines === 'loading' ? 'busy' : 'bad'
   $('status').textContent = statusText()
-  // Filling a menu closes it, and this runs often while a model is downloading.
-  if (menusIn !== settings.uiLanguage) fillLanguages(language, target, settings.uiLanguage)
-  menusIn = settings.uiLanguage
   language.value = settings.language
   target.value = settings.target
-  face($('ui-language'), 'globe', settings.uiLanguage === 'my' ? 'English' : 'မြန်မာ')
+  appLanguage.value = settings.uiLanguage
 
   $('setupTitle').textContent = isMissing ? t.setupTitle : t.modelsTitle
   $('checking').hidden = !models.checking
@@ -203,6 +237,15 @@ function draw() {
   face($('get'), 'download', `${t.downloadNeeded} (${size(bytes)})`)
   drawModels('speech')
   drawModels('translation')
+  for (const [role, code] of /** @type {const} */ ([
+    ['speech', settings.language],
+    ['translation', settings.target],
+  ])) {
+    const isWanted = (/** @type {CatalogueModel} */ m) =>
+      m.role === role && !!m.recommend_lang?.includes(code)
+    $(`none-for-${role}`).hidden = code === 'none' || models.catalogue.some(isWanted)
+    $(`none-for-${role}`).textContent = `${t.noneFor} ${languageName(code, state)}`
+  }
   const problems = refused ? [refused, ...models.problems] : models.problems
   $('problems').replaceChildren(
     ...problems.map(({ file, problem }) => make('li', '', `${file} ${t[problem]}`)),
@@ -343,8 +386,13 @@ for (const button of /** @type {NodeListOf<HTMLElement>} */ (
   const name = /** @type {keyof typeof LINKS} */ (button.dataset.link)
   button.onclick = () => bridge.openLink(name)
 }
-$('ui-language').onclick = () =>
-  bridge.change({ uiLanguage: state.settings.uiLanguage === 'my' ? 'en' : 'my' })
+appLanguage.onchange = () => {
+  const { value } = appLanguage
+  if (value) return bridge.change({ uiLanguage: value })
+  appLanguage.value = state.settings.uiLanguage
+  void openLanguages()
+}
+$('close-languages').onclick = () => languagesWindow.close()
 navigator.mediaDevices.addEventListener('devicechange', listSources)
 
 drawIcons()
