@@ -297,6 +297,8 @@ with shadcn, React Native and a native window were considered, and none of them 
 the recommended model and the ones on this computer, and "Show all models" the others, so it stays
 short when the list grows.
 
+**Start and its three menus** are on every page, asked for by the owner on 2026-12-29.
+
 **What stays big:** the words in the transcript, and the height of Burmese lines. People who cannot
 hear read them, and Burmese letters touch when lines are close.
 

@@ -210,11 +210,11 @@ main p {
   line-height: 1.75;
 }
 
-/* The way of the sound: where it comes from, what is spoken, what you read. */
 #page-transcript {
   display: flex;
   flex-direction: column;
 }
+/* On every page. The way of the sound: where it comes from, what is spoken, what you read. */
 #controls {
   display: flex;
   align-items: center;
@@ -223,6 +223,7 @@ main p {
   min-height: 40px;
   padding: 0 12px;
   border-bottom: 1px solid var(--rule);
+  background: var(--bar);
 }
 #controls .pick {
   flex: 1;

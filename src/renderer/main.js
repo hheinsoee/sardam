@@ -25,6 +25,8 @@ let state = await bridge.state()
 const VIEWS = /** @type {const} */ (['transcript', 'models', 'about'])
 /** The open page. The models page opens by itself when a model is missing. @type {typeof VIEWS[number]} */
 let view = 'transcript'
+/** Whether it opened by itself, so that it also closes by itself. */
+let isAutomatic = false
 /** The lists that show every model, not only the ones that matter now. @type {Set<ModelRole>} */
 const opened = new Set()
 /** The file somebody just chose, when it cannot be used. @type {{ file: string, problem: ModelProblem } | null} */
@@ -336,8 +338,10 @@ function drawUpdate() {
 
 /** @param {typeof view | 'update'} next */
 function open(next) {
-  if (next !== 'update') view = next
-  else if (state.update && !updateWindow.open) updateWindow.showModal()
+  if (next !== 'update') {
+    view = next
+    isAutomatic = false
+  } else if (state.update && !updateWindow.open) updateWindow.showModal()
   draw()
 }
 
@@ -347,7 +351,9 @@ function applyState(next) {
   state = next
   const isMissing = next.engines === 'waiting for models'
   if (isMissing !== (before.engines === 'waiting for models') && view !== 'about') {
-    view = isMissing ? 'models' : 'transcript'
+    if (isMissing) isAutomatic = view !== 'models'
+    if (isMissing) view = 'models'
+    else if (isAutomatic) view = 'transcript'
   }
   draw()
   const { uiLanguage, source: chosen } = next.settings
@@ -443,6 +449,7 @@ navigator.mediaDevices.addEventListener('devicechange', listSources)
 drawIcons()
 if (state.engines === 'waiting for models') view = 'models'
 open(location.hash === '#about' ? 'about' : view)
+isAutomatic = state.engines === 'waiting for models'
 if (location.hash === '#update') open('update')
 await listSources()
 for (const line of await bridge.lines()) addLine(line)
