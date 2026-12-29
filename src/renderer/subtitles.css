@@ -122,19 +122,20 @@ body:not(.tall) .line.old {
   padding: 9px 24px 11px 20px;
   color: var(--dim);
 }
-.dot {
+/* The bars of our logo, moving with the sound. */
+.voice {
   flex: none;
-  width: 8px;
-  height: 8px;
-  margin: 0 4px 3px;
-  border-radius: 50%;
-  background: #757b80;
-  transform: scale(var(--level, 1));
-  transition:
-    transform 0.1s linear,
-    background 0.2s;
+  display: flex;
+  gap: 2px;
+  height: 18px;
 }
-.on .dot {
+.voice i {
+  width: 2px;
+  border-radius: 1px;
+  background: #757b80;
+  transition: background 0.2s;
+}
+.on .voice i {
   background: var(--gold);
 }
 #now {

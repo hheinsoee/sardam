@@ -1,9 +1,13 @@
 /** @import { AudioSource, Segment } from '../shared/types.js' */
 import { FRAME, Segmenter } from '../core/segmenter.js'
+import { toBars } from '../core/spectrum.js'
 
 /** While someone speaks, the sound so far is sent again this often (1.2 s). */
 const PARTIAL_EVERY = 60
 const PARTIAL_FROM = 100
+const RATE = 16000
+/** 30 pictures a second look smooth, and 60 would only cost battery. */
+const DRAW_EVERY = 1000 / 30 - 4
 
 /** Why the sound could not be opened: people need different help for each. */
 export class SourceError extends Error {
@@ -61,12 +65,13 @@ async function openTrack(source, microphoneId) {
  * @param {(pcm: Int16Array) => void} options.onPartial The segment that is still being spoken.
  * @param {() => void} options.onQuiet
  * @param {(peak: number) => void} options.onLevel Every 0.1 s, from 0 to 1.
+ * @param {(bars: number[]) => void} [options.onBars] While the window is visible: see core/spectrum.js.
  * @param {() => void} options.onLost The device was unplugged, or the system ended the capture.
  */
 export async function listen(options) {
   const track = await openTrack(options.source, options.microphoneId)
   const segmenter = new Segmenter(options.onSegment, options.onQuiet)
-  const context = new AudioContext({ sampleRate: 16000 })
+  const context = new AudioContext({ sampleRate: RATE })
   const url = URL.createObjectURL(new Blob([WORKLET], { type: 'text/javascript' }))
   await context.audioWorklet.addModule(url)
   URL.revokeObjectURL(url)
@@ -91,8 +96,31 @@ export async function listen(options) {
       options.onPartial(segmenter.snapshot())
     }
   }
-  context.createMediaStreamSource(new MediaStream([track])).connect(node)
+  const sound = context.createMediaStreamSource(new MediaStream([track]))
+  sound.connect(node)
+  let drawing = 0
+  if (options.onBars) {
+    const { onBars } = options
+    const analyser = new AnalyserNode(context, {
+      fftSize: 512,
+      smoothingTimeConstant: 0.6,
+      minDecibels: -85,
+      maxDecibels: -25,
+    })
+    sound.connect(analyser)
+    const tones = new Uint8Array(analyser.frequencyBinCount)
+    let drawnAt = 0
+    const draw = (/** @type {number} */ now) => {
+      drawing = requestAnimationFrame(draw)
+      if (now - drawnAt < DRAW_EVERY) return
+      drawnAt = now
+      analyser.getByteFrequencyData(tones)
+      onBars(toBars(tones, RATE / analyser.fftSize))
+    }
+    drawing = requestAnimationFrame(draw)
+  }
   const stop = () => {
+    cancelAnimationFrame(drawing)
     track.onended = null
     node.port.onmessage = null
     track.stop()
