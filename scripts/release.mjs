@@ -3,6 +3,7 @@
 import crypto from 'node:crypto'
 import fs from 'node:fs'
 import path from 'node:path'
+import * as prettier from 'prettier'
 import { INSTALLERS, isRelease } from '../src/core/releases.js'
 
 const root = path.resolve(import.meta.dirname, '..')
@@ -23,7 +24,9 @@ for (const [computer, name] of Object.entries(INSTALLERS)) {
 if (!Object.keys(release.files).length) throw new Error('Run pnpm pack:installer first.')
 if (!isRelease(release))
   throw new Error(`The entry for ${version} in releases.json is not complete.`)
-fs.writeFileSync(list, `${JSON.stringify(content, null, 2)}\n`)
+// In the style that `pnpm check` wants.
+const style = await prettier.resolveConfig(list)
+fs.writeFileSync(list, await prettier.format(JSON.stringify(content), { ...style, filepath: list }))
 
 const points = (/** @type {string[]} */ texts) => texts.map((t) => `- ${t}`).join('\n')
 const { en, my } = release.changes
