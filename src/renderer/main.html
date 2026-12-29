@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>SarDam</title>
+    <!-- The page may load our own files and nothing else. -->
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; connect-src 'none'"
+    />
+    <link rel="stylesheet" href="main.css" />
+    <script type="module" src="main.js"></script>
+  </head>
+  <body>
+    <header>
+      <button id="toggle" class="primary"></button>
+      <label
+        ><span data-t="source"></span>
+        <select id="source"></select>
+      </label>
+      <label
+        ><span data-t="spokenLanguage"></span>
+        <select id="language"></select>
+      </label>
+      <label
+        ><span data-t="translateTo"></span>
+        <select id="target"></select>
+      </label>
+      <span class="space"></span>
+      <button id="clear" data-t="clear"></button>
+      <button id="save" data-t="save"></button>
+    </header>
+
+    <main id="transcript">
+      <div id="empty">
+        <h1 data-t="emptyTitle"></h1>
+        <p data-t="emptyText"></p>
+      </div>
+      <ol id="lines"></ol>
+    </main>
+
+    <main id="setup" hidden>
+      <h1 id="setupTitle"></h1>
+      <p id="setupText" data-t="setupText"></p>
+      <button id="get" class="primary"></button>
+      <h2 data-t="speechModel"></h2>
+      <ul id="speech" class="models"></ul>
+      <h2 data-t="translationModel"></h2>
+      <ul id="translation" class="models"></ul>
+      <p><button class="link" data-link="addModel" data-t="suggest"></button></p>
+      <h2 data-t="ownTitle"></h2>
+      <p data-t="ownText"></p>
+      <div class="actions">
+        <button id="choose" data-t="chooseFile"></button>
+        <button id="folder" data-t="openFolder"></button>
+        <button data-link="findModels" data-t="findModels"></button>
+        <span id="checking" role="status" data-t="checking"></span>
+      </div>
+      <ul id="problems" role="alert"></ul>
+    </main>
+
+    <footer>
+      <span data-t="privacy"></span>
+      <span class="space"></span>
+      <button id="open-about" data-t="about"></button>
+      <button id="models-toggle"></button>
+      <button id="ui-language"></button>
+    </footer>
+
+    <dialog id="about" aria-labelledby="about-title">
+      <h1 id="about-title" data-t="appName"></h1>
+      <p><span data-t="version"></span> <span id="version"></span></p>
+      <p data-t="aboutText"></p>
+      <div class="actions">
+        <button data-link="repository" data-t="repository"></button>
+        <button data-link="website" data-t="website"></button>
+      </div>
+      <h2 data-t="donate"></h2>
+      <p data-t="donateText"></p>
+      <div class="actions">
+        <button data-link="donate" class="primary" data-t="donate"></button>
+      </div>
+      <h2 data-t="licences"></h2>
+      <p data-t="licenceApp"></p>
+      <p data-t="licenceEngines"></p>
+      <p data-t="licenceModels"></p>
+      <p id="voxnexus" data-t="licenceVoxNexus"></p>
+      <form method="dialog"><button data-t="close"></button></form>
+    </dialog>
+  </body>
+</html>

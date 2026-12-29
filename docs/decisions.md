@@ -1,0 +1,193 @@
+# Decisions
+
+One entry per choice that would be expensive to reverse. To change one, edit its
+status and add the new decision below it. Do not delete old entries.
+
+Entries are accepted unless they say otherwise.
+
+## D1. Electron for the desktop app
+
+**Choice:** Electron. React and TypeScript were part of this choice and were dropped in
+[D13](#d13-plain-javascript-without-a-build-step).
+
+**Why:** capturing the computer's own sound is the hardest part, and Electron offers
+it on Windows and macOS through one built-in API. The whole project stays in one
+language, which also makes it easier for contributors and coding agents.
+
+**Cost:** a larger download and more memory than a native app. The models are already
+about 900 MB, so the difference matters less here.
+
+**Considered:** Tauri gives a smaller app, but we would have to write and maintain
+separate Rust capture code for each system. Python is common for AI projects but hard to
+package for people who are not developers.
+
+**Asked again by the owner on 2026-12-29 (Rust instead?) and kept.** Speech recognition and
+translation already run as C++ programs, so Rust would not make them faster. Measured in
+the live demo: Electron used about 265 MB of memory and the two engines about 1.7 GB. The app
+is 253 MB on disk and the models are 893 MB.
+
+## D2. Whisper for speech recognition
+
+**Choice:** whisper.cpp. `large-v3-turbo-q5_0` on Apple Silicon and `small-q5_1` on
+Windows until task 0.2 gives real numbers.
+
+**Why:** it handles English and Japanese in one model, runs on both systems, and is
+MIT licensed. It took about 0.9 s per sentence on an M4.
+
+**Cost:** it works on whole sentences, so text appears after a pause, not word by word.
+
+## D3. VoxNexus-MT-0.6B for translation
+
+**Choice:** VoxNexus-MT-0.6B Q4_0 through `voxnexus-mt.cpp`.
+
+**Why:** the owner asked for the model used in Subtitle Vision. It is small (346 MB),
+runs offline, and translates English and Japanese straight to Burmese.
+
+**Risk:** nobody on this project has judged its Burmese on meeting language yet. Task
+0.4 does that before the app is built around it. If it fails, `Translator` is an
+interface, so another engine can replace it.
+
+**What its terms ask of us** ([model card](models/voxnexus-mt-0.6b-q4_0.md), checked against the code
+on 2026-12-29): run it with voxnexus-mt.cpp and FLORES codes, check the SHA-256, keep the weights
+out of this repository, let people accept the licence on its page, show "Powered by VoxNexus", and
+tell people about registration and the revenue limit. All of these are done.
+
+## D4. Engines run as separate programs
+
+**Choice:** start `whisper-server` and `voxnexus-mt-cli` as child processes instead of
+linking them into the app.
+
+**Why:** each carries its own version of the `ggml` library, which could clash inside one
+process. It also keeps a crash contained: during testing, one bad language code took
+`whisper-server` down.
+
+## D5. Subtitles only, no spoken translation
+
+**Choice:** v1 shows text and does not speak.
+
+**Why:** a voice would cover the next thing the speaker says, and the app would capture
+its own voice as computer sound.
+
+## D6. One sound source at a time
+
+**Choice:** computer sound or microphone. Not both together.
+
+**Why:** with speakers on, the microphone hears the meeting as well, so each sentence
+would appear twice. Mixing needs echo cancellation, which can wait.
+
+## D7. The phone as a microphone
+
+**Status: rejected** by the owner on 2026-12-29. The app uses the computer's own microphone
+or sound.
+
+## D8. Models are not part of the installer
+
+**Choice:** every model can be installed by hand, from a file the user already has. For
+Whisper, the app also offers a download button. For VoxNexus-MT, the setup screen opens the
+model's page, where the user accepts the terms and downloads the file.
+
+~~Version 1 accepts only the models listed in Architecture. Custom models can come later.~~
+Replaced by [D15](#d15-any-translation-model-and-a-list-anyone-can-extend).
+
+**Why:** it keeps the installer small and shows users the model's terms before use. Adding
+files by hand also covers slow connections, offline computers, and copying models to
+several computers from a USB drive.
+
+**Cost:** the VoxNexus-MT step needs a Hugging Face account and is awkward.
+
+**Open question before the first release:** the licence (section 5.1) allows
+redistribution when its text, the Gemma terms and the NOTICE file go with the model and
+businesses are told about the revenue limit. Hosting a copy ourselves would make setup a
+single click. The owner should read the licence and choose.
+
+## D9. MIT licence for this project's code
+
+**Choice:** MIT.
+
+**Why:** simple, widely understood, and the same as whisper.cpp, voxnexus-mt.cpp and
+Subtitle Vision, so code can be shared in both directions. It covers only this
+repository, not the models.
+
+## D10. Translate whole sentences, not pieces
+
+**Choice:** wait until a sentence is complete, then translate it once. Decided by the owner
+on 2026-12-29 after the first live test.
+
+**Why:** 7 of 10 pieces in that test ended mid-sentence, and their Burmese was weak or
+incomplete. Burmese and Japanese both put the verb last, so half a sentence often has no
+clear meaning.
+
+**Cost:** Burmese for a long sentence appears only when the speaker finishes it. The dimmed
+original text shows that the app is listening.
+
+## D11. Cut long speech at natural points, but accuracy comes first
+
+**Choice:** do not wait for a pause. Translate each part as soon as it is complete in
+meaning, while the person is still speaking. Requested by the owner on 2026-12-29. This
+refines D10, which still applies: half a sentence is never translated.
+
+**Why:** in the second live test the speaker rarely paused, so Burmese covered 11 to 27
+seconds of speech at a time. Shorter parts were also more accurate, because the translation
+model leaves things out when the text is long.
+
+**Cost:** speech is recognised several times, which uses more power. A part appears about 2
+to 3 seconds after it was said, because two recognitions must agree first.
+
+**Commas, added 2026-12-29:** a long part may also be cut at a comma: any
+comma in English, only a comma after a clause in Japanese. Cutting after 「2つ目は、」
+("the second one is") joined two separate problems into one wrong sentence. In 8 long test
+sentences (4 English, 4 Japanese), the cut version was more accurate in 2 because the whole
+sentence lost or changed a date. It was slightly weaker in 2, and the rest were equal.
+Judged by the coding agent, not by the owner.
+
+## D12. Name: SarDam
+
+**Choice:** SarDam (စာတန်း), chosen by the owner on 2026-12-29. It is how the Burmese word for
+"subtitle" sounds. The first name, Meeting Translator, was wrong because the app is also for
+videos, lessons and deaf people. The app identifier is `com.heinsoe.sardam`.
+
+## D13. Plain JavaScript without a build step
+
+**Choice:** JavaScript modules with JSDoc types that `tsc` checks. No React, Tailwind, bundler or
+runtime dependencies.
+
+**Why:** the app has two small pages. Electron runs our source files as they are, so there is
+nothing to configure, little to update, and the program people run is the code they can read.
+
+**Cost:** updating the page is written by hand. If the main window grows much, think again.
+
+## D14. Any language to any language, and captions
+
+**Choice:** the user picks what is spoken and what to translate into. The languages are those that
+both Whisper and VoxNexus-MT know: 32 to hear and 33 to read, because Chinese is written in two
+ways. "No translation" shows captions and needs no translation model. Asked for by the owner on
+2026-12-29.
+
+**Cost:** only English and Japanese have detailed rules for where to cut the text, and only they
+were tried with real speech. The others are cut at punctuation.
+
+## D15. Any translation model, and a list anyone can extend
+
+**Choice:** the app offers the models in `models.json`. A single button downloads the ones that suit
+the computer. People can also add any translation or chat model as one GGUF file. Speech to text
+stays with Whisper. Asked for by the owner on 2026-12-29.
+
+**How:** `llama-server` from llama.cpp runs every model except VoxNexus-MT, which has an engine of
+its own. Models on the list are recognised by SHA-256. For other files the GGUF header says whether
+they can translate, and the app marks them as untested.
+
+**Why a file in the repository:** adding a model needs no code, a test checks each entry, and a
+person reviews it. The app does not fetch the list from the internet, so it stays private and works
+offline. The cost is that new models arrive with the next version.
+
+**Hy-MT3 1.8B** is on the list because it can be downloaded without an account. On the 30 test
+sentences its Burmese was usable, judged by the coding agent. It wrote "this morning" for 明日
+("tomorrow") once. On the M4 Mac mini it needed 1.32 s per sentence (median) and 1.8 GB of memory,
+against 0.09 s and 0.6 GB for VoxNexus-MT, which stays the first choice.
+
+**Tried and not added:** Gemma 3 1B. It answered a request for Burmese in Telugu.
+
+## D16. Donations
+
+**Choice:** the Donate buttons open <https://www.heinsoe.com/support>. GitHub Sponsors cannot pay
+out to Myanmar.

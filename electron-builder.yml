@@ -1,0 +1,30 @@
+appId: com.heinsoe.sardam
+productName: SarDam
+directories: { output: dist, buildResources: resources }
+files: [src/**, package.json, models.json, '!**/*.d.ts']
+extraResources:
+  - { from: 'resources/engines/${platform}-${arch}', to: engines }
+  - { from: LICENSE, to: LICENSE.txt }
+asar: true
+electronDist: node_modules/electron/dist # the copy pnpm installed, so packaging needs no download
+# Other programs may not run their own code inside our app and use its sound permission.
+electronFuses:
+  runAsNode: false
+  enableNodeOptionsEnvironmentVariable: false
+  enableNodeCliInspectArguments: false
+  onlyLoadAppFromAsar: true
+  enableEmbeddedAsarIntegrityValidation: true
+  grantFileProtocolExtraPrivileges: false
+mac:
+  category: public.app-category.productivity
+  icon: resources/icon.icns
+  target: [{ target: dmg, arch: [arm64] }]
+  minimumSystemVersion: '14.2'
+  identity: '-' # signed on this computer only, until task 5.2 decides about an Apple certificate
+  hardenedRuntime: false
+  extendInfo:
+    NSAudioCaptureUsageDescription: To turn the sound this Mac plays into subtitles. Sound stays on this Mac.
+    NSMicrophoneUsageDescription: To turn speech in the room into subtitles. Sound stays on this Mac.
+win:
+  icon: resources/icon.ico
+  target: [{ target: nsis, arch: [x64] }]

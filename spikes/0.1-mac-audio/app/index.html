@@ -1,0 +1,36 @@
+<!doctype html><meta charset="utf-8" />
+<body style="font: 15px system-ui; padding: 20px">
+<b>Audio spike</b><p id="s">This window closes by itself.</p>
+<script>
+async function capture(ms) {
+  const out = {}
+  const asked = performance.now()
+  const stream = await navigator.mediaDevices.getDisplayMedia({
+    audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false },
+    video: true,
+  })
+  stream.getVideoTracks().forEach((t) => t.stop())
+  const track = stream.getAudioTracks()[0]
+  if (!track) return { error: 'no audio track' }
+  out.stateAtStart = track.readyState
+  out.waitedMs = Math.round(performance.now() - asked)
+  track.onended = () => (out.endedAfterMs = Math.round(performance.now() - asked))
+  out.settings = track.getSettings()
+  const ctx = new AudioContext({ sampleRate: 16000 })
+  const node = ctx.createAnalyser(); node.fftSize = 2048
+  ctx.createMediaStreamSource(new MediaStream([track])).connect(node)
+  const buf = new Float32Array(2048); let peak = 0, sum = 0, n = 0, firstSoundMs = null
+  const t0 = performance.now()
+  while (performance.now() - t0 < ms) {
+    node.getFloatTimeDomainData(buf)
+    let p = 0; for (const v of buf) { p = Math.max(p, Math.abs(v)); sum += v * v; n++ }
+    if (p > 0.001 && firstSoundMs === null) firstSoundMs = Math.round(performance.now() - t0)
+    peak = Math.max(peak, p)
+    await new Promise((r) => setTimeout(r, 50))
+  }
+  out.stateAtEnd = track.readyState; out.contextRate = ctx.sampleRate
+  out.peak = +peak.toFixed(5); out.rms = +Math.sqrt(sum / n).toFixed(5); out.firstSoundMs = firstSoundMs
+  stream.getTracks().forEach((t) => t.stop()); await ctx.close()
+  return out
+}
+</script>

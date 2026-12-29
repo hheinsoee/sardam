@@ -1,0 +1,89 @@
+<!doctype html><html lang="en"><meta charset="utf-8" /><title>Live Demo</title>
+<!-- The page may not contact anything, not even this computer. -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' blob:; style-src 'unsafe-inline'; connect-src 'none'" />
+<style>
+  :root {
+    --plate: rgb(17 19 22 / .92); --text: #f6f5f1; --dim: #b4b8b6; --control: #3a3f45; --control-hover: #4a5057; --gold: #f4c24b; --on-gold: #1d1808; --red: #ff9d8a;
+    --size: 22px; --width: 760px; --edge: 60px; --out: cubic-bezier(.16, 1, .3, 1);
+    color-scheme: dark; font: 14px/1.4 -apple-system, 'Noto Sans Myanmar', sans-serif; color: var(--text);
+  }
+  * { box-sizing: border-box }
+  html, body { margin: 0; height: 100vh; overflow: hidden; background: transparent; user-select: none; -webkit-user-select: none }
+  /* The window is a large invisible sheet. Only the plate and the bar are visible and clickable. The bar keeps its place; the plate grows away from it. */
+  .sheet { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; padding-bottom: 12px; gap: 8px }
+  [data-anchor=top] .sheet { flex-direction: column-reverse; justify-content: flex-end; padding: 12px 0 0 }
+
+  .plate { position: relative; max-width: var(--width); background: var(--plate); border-radius: 14px; box-shadow: 0 6px 22px rgb(0 0 0 / .32); cursor: grab }
+  .plate.dragging { cursor: grabbing }
+  .plate.has-lines { width: var(--width) }
+  .lines { padding: 14px 24px 0 }
+  .lines:empty, body:not(.tall) .line.old { display: none }
+  .tall .lines { max-height: 390px; overflow-y: auto; scrollbar-width: thin; scrollbar-color: #5a6066 transparent }
+  .tall .lines.more { mask-image: linear-gradient(transparent, #000 34px) }
+  .line { padding-bottom: 8px; animation: arrive .28s var(--out) }
+  .my { font: 500 var(--size)/1.75 'Noto Sans Myanmar', 'Myanmar Sangam MN', sans-serif; text-wrap: pretty; transition: color .25s }
+  .line:not(:last-child) .my { color: var(--dim) }
+  .src { color: var(--dim); font-size: 14px; line-height: 1.5 }
+  .no-original .src { display: none }
+  @keyframes arrive { from { opacity: .3; transform: translateY(8px) } }
+
+  .now { display: flex; align-items: center; gap: 10px; min-height: 40px; padding: 9px 24px 11px 20px; color: var(--dim) }
+  .dot { flex: none; width: 8px; height: 8px; margin: 0 4px 3px; border-radius: 50%; background: #757b80; transform: scale(var(--level, 1)); transition: transform .1s linear, background .2s }
+  .on .dot { background: var(--gold) }
+  #now { min-width: 0; overflow: hidden; white-space: nowrap }
+  #now.cut { mask-image: linear-gradient(90deg, transparent, #000 40px) }
+  #now.problem { color: var(--red); white-space: normal }
+
+  .grip { position: absolute; inset: 14px auto 14px -4px; width: 12px; cursor: ew-resize; display: none }
+  .grip:last-child { inset: 14px -4px 14px auto }
+  .has-lines .grip { display: block }
+  .grip::after { content: ''; position: absolute; inset: 0 auto 0 4px; margin: auto; width: 3px; height: 28px; border-radius: 2px; background: #8b9196; opacity: 0; transition: opacity .15s }
+  .grip:last-child::after { inset: 0 4px 0 auto }
+  .over .grip::after { opacity: 1 }
+
+  .bar { position: relative; flex: none; display: flex; align-items: center; gap: 4px; height: 40px; padding: 4px; background: var(--plate); border-radius: 12px; box-shadow: 0 4px 14px rgb(0 0 0 / .3); transition: opacity .16s }
+  .bar::before { content: ''; position: absolute; inset: -9px 0 } /* keeps the bar open while the pointer crosses the gap */
+  .bar > * { position: relative }
+  .on:not(.over) .bar:not(:focus-within) { opacity: 0; pointer-events: none }
+  button, .choice span { display: inline-flex; align-items: center; justify-content: center; gap: 7px; height: 32px; min-width: 32px; padding: 0 8px; border: 0; border-radius: 8px; background: none; color: var(--text); font: inherit; white-space: nowrap; transition: background .15s }
+  button:hover, .choice span:hover { background: var(--control-hover) }
+  button:active { background: #30353a }
+  button:hover, .choice span:hover { color: var(--text) }
+  button[aria-pressed=true], .choice :checked + span { background: var(--control) }
+  button[aria-pressed=false]:not(:hover) { color: var(--dim) }
+  button:disabled { opacity: .45; pointer-events: none }
+  :focus-visible, .choice :focus-visible + span { outline: 2px solid var(--gold); outline-offset: 1px }
+  #go { min-width: 84px; padding: 0 14px 0 11px; background: var(--gold); color: var(--on-gold); font-weight: 600 }
+  #go:hover { background: #ffd267 }
+  .on #go { background: var(--control); color: var(--text) } .on #go:hover { background: var(--control-hover) }
+  .choice { display: flex; gap: 2px } .choice input { position: absolute; opacity: 0; pointer-events: none } .choice span { padding: 0 11px; color: var(--dim) } .choice :checked + span { color: var(--text) }
+  .gap { width: 1px; height: 18px; margin: 0 4px; background: #454a50 }
+  .small { font-size: 13px } .large { font-size: 18px }
+  svg { width: 17px; height: 17px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round }
+  #go svg { width: 14px; height: 14px; fill: currentColor }
+  .on .if-off, body:not(.on) .if-on, .tall .if-short, body:not(.tall) .if-tall { display: none }
+  @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important } }
+</style>
+<body><div class="sheet">
+  <section class="plate" id="plate" aria-label="Subtitles">
+    <i class="grip" data-side="-1"></i>
+    <div class="lines" id="lines"></div>
+    <div class="now"><i class="dot" id="dot"></i><span id="now" role="status">Loading the models…</span></div>
+    <i class="grip" data-side="1"></i>
+  </section>
+  <div class="bar" id="bar" role="toolbar" aria-label="Subtitle controls">
+    <button id="go" disabled><svg class="if-off" viewBox="0 0 24 24"><polygon points="6 3 20 12 6 21 6 3" /></svg><svg class="if-on" viewBox="0 0 24 24"><rect width="18" height="18" x="3" y="3" rx="2" /></svg><span class="if-off">Start</span><span class="if-on">Stop</span></button>
+    <div class="choice" role="radiogroup" aria-label="Spoken language">
+      <label><input type="radio" name="lang" value="ja" checked /><span>Japanese</span></label>
+      <label><input type="radio" name="lang" value="en" /><span>English</span></label>
+    </div>
+    <i class="gap"></i>
+    <button id="smaller" class="small" title="Smaller text" aria-label="Smaller text">A</button>
+    <button id="larger" class="large" title="Larger text" aria-label="Larger text">A</button>
+    <button id="original" title="Show the original text" aria-label="Show the original text" aria-pressed="true"><svg viewBox="0 0 24 24"><rect width="18" height="14" x="3" y="5" rx="2" /><path d="M7 15h4M15 15h2M7 11h2M13 11h4" /></svg></button>
+    <button id="tall" title="Show earlier lines" aria-label="Show earlier lines" aria-pressed="false"><svg class="if-short" viewBox="0 0 24 24"><path d="M12 22v-6M12 8V2M4 12H2M10 12H8M16 12h-2M22 12h-2M15 19l-3 3-3-3M15 5l-3-3-3 3" /></svg><svg class="if-tall" viewBox="0 0 24 24"><path d="M12 22v-6M12 8V2M4 12H2M10 12H8M16 12h-2M22 12h-2M15 19l-3-3-3 3M15 5l-3 3-3-3" /></svg></button>
+    <i class="gap"></i>
+    <button id="hide" title="Stop and hide. Bring it back from the menu bar" aria-label="Stop and hide"><svg viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12" /></svg></button>
+  </div>
+</div>
+<script src="segmenter.js"></script><script src="page.js"></script></body></html>

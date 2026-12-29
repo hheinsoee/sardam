@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>SarDam</title>
+    <!-- The page may load our own files and nothing else. blob: is for the audio worklet. -->
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; script-src 'self' blob:; style-src 'self'; font-src 'self'; connect-src 'none'"
+    />
+    <link rel="stylesheet" href="subtitles.css" />
+    <script type="module" src="subtitles.js"></script>
+  </head>
+  <body>
+    <div class="sheet">
+      <section class="plate" id="plate" aria-label="Subtitles">
+        <i class="grip" data-side="-1"></i>
+        <div class="lines" id="lines"></div>
+        <div class="now"><i class="dot" id="dot"></i><span id="now" role="status"></span></div>
+        <i class="grip" data-side="1"></i>
+      </section>
+      <div class="bar" id="bar" role="toolbar">
+        <button id="go">
+          <svg class="if-off" viewBox="0 0 24 24"><polygon points="6 3 20 12 6 21 6 3" /></svg
+          ><svg class="if-on" viewBox="0 0 24 24">
+            <rect width="18" height="18" x="3" y="3" rx="2" /></svg
+          ><span class="if-off" data-t="start"></span><span class="if-on" data-t="stop"></span>
+        </button>
+        <span class="choice"><select id="spoken"></select></span>
+        <svg class="to" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6" /></svg>
+        <span class="choice"><select id="target"></select></span>
+        <i class="gap"></i>
+        <button id="smaller" class="small">A</button>
+        <button id="larger" class="large">A</button>
+        <button id="original" aria-pressed="true">
+          <svg viewBox="0 0 24 24">
+            <rect width="18" height="14" x="3" y="5" rx="2" />
+            <path d="M7 15h4M15 15h2M7 11h2M13 11h4" />
+          </svg>
+        </button>
+        <button id="tall" aria-pressed="false">
+          <svg class="if-short" viewBox="0 0 24 24">
+            <path
+              d="M12 22v-6M12 8V2M4 12H2M10 12H8M16 12h-2M22 12h-2M15 19l-3 3-3-3M15 5l-3-3-3 3"
+            /></svg
+          ><svg class="if-tall" viewBox="0 0 24 24">
+            <path
+              d="M12 22v-6M12 8V2M4 12H2M10 12H8M16 12h-2M22 12h-2M15 19l-3-3-3 3M15 5l-3 3-3-3"
+            />
+          </svg>
+        </button>
+        <i class="gap"></i>
+        <button id="openMain">
+          <svg viewBox="0 0 24 24">
+            <path
+              d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"
+            />
+            <circle cx="12" cy="12" r="3" />
+          </svg>
+        </button>
+        <button id="hide">
+          <svg viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12" /></svg>
+        </button>
+      </div>
+    </div>
+  </body>
+</html>

@@ -1,0 +1,3 @@
+# Makes old Windows installers. We do not use it, so its install script may not run.
+allowBuilds:
+  electron-winstaller: false

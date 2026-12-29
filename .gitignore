@@ -1,0 +1,22 @@
+node_modules/
+out/
+dist/
+coverage/
+*.log
+.DS_Store
+.env*
+
+# Built engine binaries and model weights are never committed (see docs/decisions.md D8)
+resources/engines/
+/models/
+*.gguf
+*.bin
+
+# Local recordings used while testing. They may contain real meetings.
+recordings/
+
+# Packaged test apps
+spikes/*/build/
+
+# Engine sources and build files
+/build/

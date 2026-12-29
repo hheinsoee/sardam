@@ -1,0 +1,97 @@
+# Instructions for coding agents
+
+SarDam (စာတန်း) is an open source desktop app for macOS, and later Windows. It turns
+speech from the computer or a microphone into live subtitles in the language the user
+chooses, with models that run on the user's own computer. It is for videos, lessons and
+calls, and for deaf people. Do not write about it as a tool for meetings only.
+
+## Before you write code
+
+1. Read this file.
+2. Open the [v1 plan](docs/plans/2026-12-29-v1-plan.md) and take the first
+   unchecked task whose dependencies are done.
+3. Read only the sections that task links to.
+
+Work on **one task at a time**. A task is finished when its "Done when" list is
+true and you have run its check, not when the code looks right. Then tick the
+task in the plan and stop.
+
+If something you find contradicts the docs, say so before building around it.
+Changing a decision means editing [docs/decisions.md](docs/decisions.md) in the
+same change as the code.
+
+## Rules that must not be broken
+
+**Privacy**
+- Audio is never written to disk and never sent to an internet service.
+- Transcripts stay in memory until the user presses Save.
+- No analytics or crash reporting.
+- The app may contact the internet only to download models or to open a web page
+  the user clicked.
+
+**Security**
+- Renderer windows keep `contextIsolation: true`, `sandbox: true` and
+  `nodeIntegration: false`. They reach the main process only through the typed
+  preload API.
+- Engines listen on `127.0.0.1` only, on a random port, behind a random path
+  (`--request-path`, `--api-prefix`). `whisper-server` replies with `Access-Control-Allow-Origin: *`,
+  so without the secret path any website open in the browser could call it.
+- A model the app downloads must match the SHA-256 in `models.json` before it gets its real
+  name. A model the user adds from a file may be unknown: read its GGUF header, and never
+  run code from it.
+- Pages may load only our own files. Open web pages only from `src/shared/links.js` and
+  `models.json`, never an address that a page sends.
+
+**Engines**
+- Send `whisper-server` only language codes from `src/shared/languages.js`. An
+  unknown code crashes the whole server process.
+- Do not use Whisper's `no_speech_prob` to detect silence. It returned 0.0 for
+  pure noise in our test. The segmenter decides what is speech.
+- Build release engines with `GGML_NATIVE=OFF`. The default uses the build
+  machine's CPU instructions and can crash on other people's computers.
+
+**Licences**
+- Never commit model weights or engine binaries.
+- Do not copy code from another project without keeping its licence notice.
+
+**Both systems**
+- macOS is built and tested first, Windows follows. Do not write code that only
+  macOS can run without a Windows path beside it. Say which systems you tested.
+
+## Conventions
+
+- Plain JavaScript modules with JSDoc types, checked by `tsc` in strict mode. No build step,
+  no React, no Tailwind, and no runtime dependencies ([D13](docs/decisions.md)). pnpm, Node
+  22.12 or newer.
+- Prettier: single quotes, no semicolons, trailing commas, 100 columns.
+- Put logic in plain functions under `src/core/` with no Electron imports, so it
+  can be tested without starting the app.
+- Look up Electron, whisper.cpp and voxnexus-mt.cpp behaviour in their current docs.
+  Do not rely on memory: the macOS audio API changed in Electron 39 and again in 45.
+- All text the user sees lives in `src/shared/strings.js`, in Burmese and English.
+- Commit messages: `feat(audio): cut long speech at the quietest point`. Do not
+  add a `Co-Authored-By` line.
+- Never put real recordings, transcripts, names or company details in tests,
+  issues or docs. Use generated speech.
+
+## Commands
+
+| Command | Does |
+|---|---|
+| `pnpm dev` | Run the app |
+| `pnpm check` | Types, formatting and tests. Run before finishing any task |
+| `pnpm format` | Fix the formatting |
+| `pnpm engines` | Build the three engines for this computer |
+| `pnpm model:add <link>` | Add a model to `models.json` ([how](CONTRIBUTING.md#add-a-model)) |
+| `pnpm model:try <id> [from] [to]` | Translate a few sentences with a listed model |
+| `pnpm exec electron scripts/try-app.mjs …` | Run the real app with a sound file and save pictures. Usage is in the file |
+| `pnpm pack:dir` | Build an unpacked app for testing, in `dist/` |
+
+On macOS, test computer sound with `pnpm pack:dir`, not `pnpm dev`. macOS gives
+the audio permission to the program that started the app, so under `pnpm dev` it
+goes to your terminal, which usually cannot ask for it.
+
+## Where things are
+
+`spikes/` holds finished experiments. Read them for their results, but do not build on them.
+`site/` is the landing page: plain HTML and CSS, published by GitHub Pages.

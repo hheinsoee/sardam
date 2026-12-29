@@ -1,0 +1,417 @@
+/* Licences of the fonts are beside them in fonts/. */
+@font-face {
+  font-family: 'Schibsted Grotesk';
+  src: url('fonts/schibsted-grotesk.woff2');
+  font-weight: 400 900;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Noto Sans Myanmar';
+  src: url('fonts/noto-sans-myanmar.woff2');
+  font-weight: 100 900;
+  font-display: swap;
+  unicode-range: U+1000-109F, U+200C-200D, U+25CC, U+A9E0-A9FE, U+AA60-AA7F;
+}
+:root {
+  --gold: #f4c24b;
+  --ink: #1d1808;
+  --plate: #17191c;
+  --on-plate: #f5f3ee;
+  --dim: #a9aeae;
+  --quiet: #5f594a;
+  --edge: clamp(20px, 5vw, 72px);
+  color: var(--ink);
+  background: #fff;
+  font:
+    18px/1.6 'Schibsted Grotesk',
+    'Noto Sans Myanmar',
+    system-ui,
+    sans-serif;
+}
+:lang(my) {
+  line-height: 1.9;
+}
+* {
+  box-sizing: border-box;
+}
+[hidden] {
+  display: none !important;
+}
+body {
+  margin: 0;
+}
+h1,
+h2,
+h3,
+p,
+ol,
+dl,
+dd {
+  margin: 0;
+  padding: 0;
+}
+a {
+  color: inherit;
+  text-underline-offset: 4px;
+}
+:focus-visible {
+  outline: 3px solid currentColor;
+  outline-offset: 3px;
+}
+::selection {
+  background: var(--ink);
+  color: var(--gold);
+}
+
+/* The page is the video, and the subtitles sit at the bottom of it. */
+.stage {
+  display: grid;
+  grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+  grid-template-rows: auto 1fr auto;
+  gap: 0 4vw;
+  min-height: max(100svh, 700px);
+  padding: 0 var(--edge) 32px;
+  background: var(--gold);
+}
+.stage header {
+  grid-column: 1 / -1;
+  display: flex;
+  align-items: center;
+  gap: 24px;
+  padding: 22px 0;
+  font-weight: 600;
+}
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-right: auto;
+  font-size: 22px;
+  font-weight: 800;
+  letter-spacing: -0.01em;
+}
+.brand svg {
+  width: 34px;
+}
+header a {
+  text-decoration: none;
+}
+header a:hover {
+  text-decoration: underline;
+}
+.words {
+  align-self: center;
+  padding: 16px 0 40px;
+}
+h1 {
+  font-size: clamp(2.7rem, 6.4vw, 6rem);
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: -0.035em;
+  text-wrap: balance;
+}
+h1:lang(my) {
+  font-size: clamp(1.8rem, 4.5vw, 4.2rem);
+  font-weight: 700;
+  line-height: 1.6;
+  letter-spacing: 0;
+}
+.words p {
+  max-width: 34em;
+  margin-top: 22px;
+  font-size: 1.15rem;
+}
+.words .small {
+  font-size: 0.95rem;
+  color: #4c3d10;
+}
+.go {
+  display: inline-block;
+  margin-top: 26px;
+  padding: 15px 26px;
+  border-radius: 12px;
+  background: var(--ink);
+  color: var(--gold);
+  font-size: 1.1rem;
+  font-weight: 700;
+  line-height: 1.5;
+  text-decoration: none;
+}
+.go:hover {
+  background: #3a3114;
+}
+.pot {
+  align-self: end;
+  justify-self: center;
+  width: min(100%, 460px);
+  max-height: 52svh;
+  margin-bottom: 26px;
+}
+.pot rect.voice {
+  transform-box: fill-box;
+  transform-origin: center;
+  transform: scaleY(0.55);
+  transition: transform 0.5s;
+}
+.speaking .voice {
+  animation: voice 0.9s calc(var(--i) * -0.27s) infinite alternate ease-in-out;
+}
+@keyframes voice {
+  to {
+    transform: scaleY(1);
+  }
+}
+
+.demo {
+  grid-column: 1 / -1;
+  justify-self: center;
+  width: min(860px, 100%);
+}
+.plate {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  min-height: 148px;
+  padding: 18px 28px;
+  border-radius: 18px;
+  background: var(--plate);
+  color: var(--on-plate);
+  text-align: center;
+}
+.plate .main {
+  font-size: clamp(1.3rem, 2.6vw, 1.75rem);
+  font-weight: 500;
+  line-height: 1.7;
+}
+.plate .main.open {
+  color: var(--dim);
+}
+.plate .src {
+  color: var(--dim);
+  font-size: 1rem;
+  line-height: 1.6;
+}
+.bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 6px 10px;
+  width: fit-content;
+  max-width: 100%;
+  margin: 10px auto 0;
+  padding: 7px;
+  border-radius: 14px;
+  background: var(--plate);
+  color: var(--on-plate);
+}
+.bar button,
+.bar select {
+  height: 40px;
+  border: 0;
+  border-radius: 9px;
+  font: 500 0.95rem/1 inherit;
+  font-family: inherit;
+}
+.bar button {
+  min-width: 92px;
+  background: var(--gold);
+  color: var(--ink);
+  font-weight: 700;
+  cursor: pointer;
+}
+.bar button:hover {
+  background: #ffd267;
+}
+.bar button[aria-pressed='true'] {
+  background: #2e3236;
+  color: var(--on-plate);
+}
+.bar select {
+  padding: 0 8px;
+  background: #2e3236;
+  color: inherit;
+}
+.bar svg {
+  width: 16px;
+  color: var(--dim);
+}
+.note {
+  max-width: 42em;
+  margin: 14px auto 0;
+  color: #4c3d10;
+  font-size: 0.9rem;
+  text-align: center;
+  text-wrap: balance;
+}
+
+section {
+  padding: clamp(72px, 11vw, 150px) var(--edge);
+}
+/* Burmese has no spaces between words, so browsers may cut a word in two. */
+.keep {
+  white-space: nowrap;
+}
+
+h2 {
+  max-width: 18em;
+  font-size: clamp(1.9rem, 4vw, 3.4rem);
+  font-weight: 800;
+  line-height: 1.1;
+  letter-spacing: -0.025em;
+  text-wrap: balance;
+}
+h2:lang(my) {
+  font-size: clamp(1.55rem, 3vw, 2.5rem);
+  font-weight: 700;
+  line-height: 1.7;
+  letter-spacing: 0;
+}
+h3 {
+  font-size: 1.25rem;
+  font-weight: 700;
+}
+section p {
+  max-width: 38em;
+}
+.quiet {
+  color: var(--quiet);
+}
+
+.uses {
+  display: grid;
+  gap: 34px 6vw;
+  margin-top: 56px;
+}
+.uses div {
+  display: grid;
+  gap: 4px 6vw;
+}
+.uses dt {
+  font-size: clamp(1.35rem, 2.2vw, 1.8rem);
+  font-weight: 700;
+  line-height: 1.5;
+}
+.uses dd {
+  max-width: 34em;
+}
+
+.dark {
+  background: var(--plate);
+  color: var(--on-plate);
+}
+.dark h2 {
+  color: var(--gold);
+}
+.dark .steps {
+  margin-top: 56px;
+}
+.steps {
+  display: grid;
+  gap: 34px 5vw;
+  list-style: none;
+}
+.steps p {
+  margin-top: 6px;
+}
+.dark p {
+  color: #cfd1cd;
+}
+
+.names {
+  max-width: none;
+  margin-top: 40px;
+  font-size: clamp(1.25rem, 2.5vw, 1.95rem);
+  font-weight: 600;
+  line-height: 1.95;
+}
+.names span {
+  display: inline-block;
+  margin-right: 0.85em;
+}
+.names + p {
+  margin-top: 34px;
+}
+
+.get {
+  background: var(--gold);
+}
+.get .steps {
+  margin-top: 48px;
+}
+.get .quiet {
+  margin-top: 30px;
+  color: #4c3d10;
+}
+.pair {
+  display: grid;
+  gap: 60px 7vw;
+}
+.pair h2 {
+  font-size: clamp(1.6rem, 2.8vw, 2.4rem);
+}
+.pair p {
+  margin: 14px 0 18px;
+}
+.pair a {
+  font-weight: 700;
+}
+footer {
+  padding: 36px var(--edge) 44px;
+  background: var(--plate);
+  color: #cfd1cd;
+  font-size: 0.9rem;
+}
+footer p + p {
+  margin-top: 6px;
+}
+
+@media (min-width: 800px) {
+  .uses div {
+    grid-template-columns: 1fr 1.6fr;
+  }
+  .steps {
+    grid-template-columns: repeat(3, 1fr);
+  }
+  .pair {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+@media (max-width: 799px) {
+  .stage {
+    grid-template-columns: 1fr;
+    grid-template-rows: auto auto auto auto;
+    min-height: 0;
+  }
+  .stage header {
+    gap: 18px;
+  }
+  .words {
+    padding: 14px 0 28px;
+  }
+  .pot {
+    width: min(70%, 260px);
+    margin-bottom: 18px;
+  }
+  .plate {
+    min-height: 172px;
+    padding: 16px 18px;
+  }
+  .bar {
+    flex-wrap: nowrap;
+    gap: 6px;
+  }
+  .bar button {
+    min-width: 66px;
+  }
+  .bar select {
+    min-width: 0;
+    padding: 0 2px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .speaking .voice {
+    animation: none;
+    transform: scaleY(0.8);
+  }
+}
