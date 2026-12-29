@@ -373,6 +373,9 @@ footer p + p {
   .steps {
     grid-template-columns: repeat(3, 1fr);
   }
+  .get .steps {
+    grid-template-columns: repeat(2, 1fr);
+  }
   .pair {
     grid-template-columns: 1fr 1fr;
   }

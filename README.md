@@ -9,8 +9,17 @@ without a translation, for people who are deaf or hard of hearing.
 
 Everything runs on your own computer. Sound is never saved and never sent anywhere.
 
-> **Status: early.** It works on Macs with an Apple chip (macOS 14.2 or newer). There is no
-> installer yet, so for now you [build it yourself](#build-it-yourself). Windows is next.
+> **Status: a test version.** It works on Macs with an Apple chip (M1 or newer) and macOS 14.2 or
+> later. Windows is next.
+
+## Install
+
+1. [Download SarDam for Mac](https://github.com/hheinsoee/sardam/releases/latest/download/SarDam-mac-arm64.dmg),
+   open the file and drag SarDam into Applications.
+2. Open SarDam. macOS blocks it the first time, because it has no paid Apple certificate yet. Go to
+   **System Settings → Privacy & Security** and press **Open Anyway**.
+3. Press the download button in the app to get the models, about 2 GB.
+4. Press **Start** and play something. macOS asks once for permission to record the computer's sound.
 
 ## What it does
 
@@ -83,6 +92,7 @@ terms:
 | [voxnexus-mt.cpp](https://github.com/VoxNexusAI/voxnexus-mt.cpp) and [llama.cpp](https://github.com/ggml-org/llama.cpp) | MIT |
 | [VoxNexus-MT-0.6B](https://huggingface.co/voxnexusai/VoxNexus-MT-0.6B-GGUF) (translation) | VoxNexus MT Community License 1.0 and the Gemma Terms of Use |
 | [Hy-MT3 1.8B](https://huggingface.co/tencent/Hy-MT3-1.8B-GGUF) (translation) | Apache-2.0 |
+| [Electron](https://github.com/electron/electron) | MIT, and the licences of Chromium |
 | Fonts | SIL Open Font License |
 
 VoxNexus-MT is free for personal, research and other non-commercial use. Commercial users must
