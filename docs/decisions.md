@@ -265,6 +265,10 @@ Burmese.
 Apple M4: 10.1% of characters and 14.6% of syllables wrong, about 0.06 seconds for a recording. It
 wrote nothing for silence and noise.
 
+The same recordings with the app's Whisper settings: Whisper large v3 turbo and Whisper small got
+100% of the syllables wrong. All 80 answers were unusable, often in other languages, after 4 and 7
+seconds. English through the same test was right, so the test itself works.
+
 **Why our own engine:** the model is not a Whisper model, and no engine we have can run it. ONNX
 Runtime would add a large dependency ([D13](#d13-plain-javascript-without-a-build-step)). The program
 is one file on top of the ggml library that whisper.cpp already brings, 1.5 MB when built. It wrote
