@@ -52,13 +52,17 @@ footer {
   background: var(--bar);
   user-select: none;
 }
-header {
+header,
+#controls {
   -webkit-app-region: drag;
   min-height: 40px;
-  padding: 0 10px 0 78px; /* room for the macOS window buttons */
+}
+header {
+  padding: 0 12px 0 2px;
   border-bottom: 1px solid var(--rule);
 }
-header button {
+header button,
+#controls button {
   -webkit-app-region: no-drag;
 }
 nav {
@@ -214,15 +218,13 @@ main p {
   display: flex;
   flex-direction: column;
 }
-/* On every page. The way of the sound: where it comes from, what is spoken, what you read. */
+/* The title bar. The way of the sound: where it comes from, what is spoken, what you read. */
 #controls {
   display: flex;
   align-items: center;
   gap: 8px;
   flex: none;
-  min-height: 40px;
-  padding: 0 12px;
-  border-bottom: 1px solid var(--rule);
+  padding: 0 12px 0 78px; /* room for the macOS window buttons */
   background: var(--bar);
 }
 #controls .pick {

@@ -12,26 +12,6 @@
     <script type="module" src="main.js"></script>
   </head>
   <body>
-    <header>
-      <nav role="tablist">
-        <button role="tab" id="tab-transcript">
-          <i data-icon="captions"></i><span data-t="transcript"></span>
-        </button>
-        <button role="tab" id="tab-models">
-          <i data-icon="package"></i><span data-t="models"></span>
-        </button>
-        <button role="tab" id="tab-about">
-          <i data-icon="info"></i><span data-t="about"></span>
-        </button>
-      </nav>
-      <span class="space"></span>
-      <button id="open-update" class="primary" hidden></button>
-      <label class="pick">
-        <i data-icon="globe"></i>
-        <select id="app-language"></select
-        ><i data-icon="chevron-down" class="more"></i>
-      </label>
-    </header>
     <section id="controls">
       <button id="toggle" class="primary"></button>
       <label class="pick">
@@ -52,6 +32,26 @@
         ><i data-icon="chevron-down" class="more"></i>
       </label>
     </section>
+    <header>
+      <nav role="tablist">
+        <button role="tab" id="tab-transcript">
+          <i data-icon="captions"></i><span data-t="transcript"></span>
+        </button>
+        <button role="tab" id="tab-models">
+          <i data-icon="package"></i><span data-t="models"></span>
+        </button>
+        <button role="tab" id="tab-about">
+          <i data-icon="info"></i><span data-t="about"></span>
+        </button>
+      </nav>
+      <span class="space"></span>
+      <button id="open-update" class="primary" hidden></button>
+      <label class="pick">
+        <i data-icon="globe"></i>
+        <select id="app-language"></select
+        ><i data-icon="chevron-down" class="more"></i>
+      </label>
+    </header>
 
     <main id="page-transcript">
       <div id="transcript">
