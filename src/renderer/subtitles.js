@@ -1,5 +1,6 @@
 /** @import { AppState, Line, Settings } from '../shared/types.js' */
 import { TEXT_SIZES, WIDTH } from '../core/settings.js'
+import { BARS } from '../core/spectrum.js'
 import { isLanguage, isTarget } from '../shared/languages.js'
 import { SourceError, listen } from './capture.js'
 import { $, fillLanguages, isNewLocale, label, make, translatePage } from './dom.js'
@@ -104,6 +105,14 @@ function addLine({ original, language, target: to, translation }) {
   if (atEnd) toEnd()
 }
 
+const bars = Array.from({ length: BARS }, () => make('i'))
+$('voice').append(...bars)
+/** @param {number[]} loudness None for the still picture. */
+function drawBars(loudness) {
+  bars.forEach((bar, i) => (bar.style.transform = `scaleY(${0.17 + 0.83 * (loudness[i] ?? 0)})`))
+}
+drawBars([])
+
 // ---- Drawing the state
 
 /** @param {Settings} settings */
@@ -179,9 +188,9 @@ async function turnOn() {
       onQuiet: bridge.quiet,
       onLevel(peak) {
         if (peak > 0.002) soundAt = Date.now()
-        $('dot').style.setProperty('--level', String(1 + Math.min(1, peak * 1.6)))
         showNow()
       },
+      onBars: matchMedia('(prefers-reduced-motion: reduce)').matches ? undefined : drawBars,
       onLost() {
         turnOff()
         showProblem(text().sourceLost, 60_000)
@@ -208,7 +217,7 @@ function turnOff() {
   stop()
   stop = null
   bridge.quiet() // translate what is still open
-  $('dot').style.removeProperty('--level')
+  drawBars([])
   body.classList.remove('on')
   bridge.listening(false)
   showNow()
