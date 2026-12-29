@@ -16,6 +16,17 @@ must be a Whisper model in the format of whisper.cpp (`.bin`). Put `"recommend_l
 entry, and the app offers it first to everybody who chooses Burmese as the spoken language. The same
 works for every other language.
 
+Places to start, all Apache 2.0. The numbers are those of their authors. We have not tried them yet.
+
+| Model | Errors | What it needs |
+| --- | --- | --- |
+| [whisper-medium-myanmar](https://huggingface.co/chuuhtetnaing/whisper-medium-myanmar) | 49% of words | Convert it with `models/convert-h5-to-ggml.py` of whisper.cpp |
+| [whisper-burmese](https://huggingface.co/t-chon/whisper-burmese) | 19% of characters | The same, but it is larger |
+| [myanmar_asr](https://huggingface.co/freococo/myanmar_asr) | 9 to 12% of syllables | It is not a Whisper model, so the app needs a second speech engine. Open an issue first |
+
+The numbers count different things and come from different recordings, so do not compare them with
+each other.
+
 ## Add a model
 
 The list in the app is the file [`models.json`](models.json). You do not need to write code.
