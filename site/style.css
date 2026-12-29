@@ -104,7 +104,7 @@ header a:hover {
   padding: 16px 0 40px;
 }
 h1 {
-  font-size: clamp(2.7rem, 6.4vw, 6rem);
+  font-size: clamp(min(2.7rem, 11.8vw), 6.4vw, 6rem);
   font-weight: 800;
   line-height: 1;
   letter-spacing: -0.035em;
@@ -115,6 +115,19 @@ h1:lang(my) {
   font-weight: 700;
   line-height: 1.6;
   letter-spacing: 0;
+}
+/* Ink and gold change places, like the subtitles themselves. */
+h1 mark {
+  display: inline-block;
+  padding: 0.08em 0.2em 0.12em;
+  border-radius: 0.14em;
+  background: var(--ink);
+  color: var(--gold);
+  line-height: 1;
+}
+h1:lang(my) mark {
+  padding: 0 0.2em 0.08em;
+  line-height: 1.4;
 }
 .words p {
   max-width: 34em;
@@ -404,7 +417,7 @@ footer p + p {
 }
 @media (max-width: 799px) {
   .stage {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
     grid-template-rows: auto auto auto auto;
     min-height: 0;
   }
