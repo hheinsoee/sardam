@@ -16,7 +16,7 @@ const target = /** @type {HTMLSelectElement} */ ($('target'))
 const toggle = /** @type {HTMLButtonElement} */ ($('toggle'))
 const save = /** @type {HTMLButtonElement} */ ($('save'))
 const clear = /** @type {HTMLButtonElement} */ ($('clear'))
-const checkDaily = /** @type {HTMLInputElement} */ ($('check-daily'))
+const autoCheck = /** @type {HTMLInputElement} */ ($('auto-check'))
 
 const updateWindow = /** @type {HTMLDialogElement} */ ($('update'))
 const languagesWindow = /** @type {HTMLDialogElement} */ ($('languages'))
@@ -298,10 +298,13 @@ function draw() {
   )
 
   $('version').textContent = state.version
-  checkDaily.checked = settings.checkUpdates
+  autoCheck.checked = settings.checkUpdates
   $('voxnexus').hidden = models.ready.translation?.kind !== 'voxnexus'
   drawUpdate()
 }
+
+/** Small numbers with one more digit. @param {number} bytes */
+const megabytes = (bytes) => (bytes / 1e6).toFixed(bytes < 1e7 ? 1 : 0)
 
 function drawUpdate() {
   const t = text()
@@ -326,7 +329,7 @@ function drawUpdate() {
   progress.value = received / bytes
   const texts = {
     new: problem ? t[problem] : t.updateNote,
-    downloading: `${Math.round(received / 1e6)} / ${Math.round(bytes / 1e6)} MB`,
+    downloading: `${megabytes(received)} / ${megabytes(bytes)} MB`,
     ready: t.updateReady,
     installing: t.installing,
   }
@@ -335,7 +338,8 @@ function drawUpdate() {
   const go = /** @type {HTMLButtonElement} */ ($('update-go'))
   go.disabled = step === 'installing'
   if (step === 'downloading') face(go, 'square', t.stopDownload)
-  else if (step === 'new') face(go, 'download', problem ? t.download : t.update)
+  else if (step === 'new')
+    face(go, 'download', `${problem ? t.download : t.update} · ${megabytes(bytes)} MB`)
   else face(go, 'refresh-cw', t.restart)
   go.onclick =
     step === 'new'
@@ -429,7 +433,7 @@ $('check-update').onclick = async () => {
   if (answer === 'new') open('update')
 }
 theme.onchange = () => bridge.change({ theme: THEMES[theme.selectedIndex] })
-checkDaily.onchange = () => bridge.change({ checkUpdates: checkDaily.checked })
+autoCheck.onchange = () => bridge.change({ checkUpdates: autoCheck.checked })
 $('open-update').onclick = () => open('update')
 for (const name of VIEWS) $(`tab-${name}`).onclick = () => open(name)
 for (const { name, github } of state.contributors) {

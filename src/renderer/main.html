@@ -125,8 +125,8 @@
           </div>
         </li>
         <li>
-          <label for="check-daily" data-t="checkDaily"></label>
-          <input type="checkbox" id="check-daily" />
+          <label for="auto-check" data-t="autoCheck"></label>
+          <input type="checkbox" id="auto-check" />
         </li>
       </ul>
     </main>
@@ -178,14 +178,15 @@
     </footer>
 
     <dialog id="update" aria-labelledby="update-title">
-      <h1 id="update-title"></h1>
+      <!-- Not a button: this window may open while somebody types, and Space would press it. -->
+      <h1 id="update-title" tabindex="-1" autofocus></h1>
       <p id="update-from"></p>
       <div id="changes"></div>
       <progress id="update-progress"></progress>
       <p id="update-state" role="status"></p>
       <form method="dialog">
         <button data-t="later"></button>
-        <button type="button" id="update-go" class="primary" autofocus></button>
+        <button type="button" id="update-go" class="primary"></button>
       </form>
     </dialog>
 
