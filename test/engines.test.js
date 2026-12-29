@@ -5,6 +5,7 @@ import path from 'node:path'
 import test from 'node:test'
 import {
   ChatTranslationEngine,
+  ConformerEngine,
   SpeechEngine,
   TranslationEngine,
   cleanAnswer,
@@ -57,6 +58,23 @@ test('speech: secret path, and a crash recovers on the next try', { skip }, asyn
   engine.stop()
   await assert.rejects(new SpeechEngine({ program: '/nowhere', model: 'm' }).start())
   assert.throws(() => engine.transcribe(new Int16Array(1), /** @type {any} */ ('xx')))
+})
+test('speech for one language: sends the sound, and hides one crash', { skip }, async () => {
+  const program = fake(`const fs = require('fs'), flag = ${flag()}; let all = Buffer.alloc(0)
+    process.stdin.on('data', (d) => { all = Buffer.concat([all, d])
+      for (let n; all.length >= 4 && all.length >= 4 + (n = all.readUInt32LE(0)) * 2; all = all.subarray(4 + n * 2)) {
+        if (n === 3 && !fs.existsSync(flag)) { fs.writeFileSync(flag, ''); process.exit(1) }
+        process.stdout.write(n + ' ' + (n ? all.readInt16LE(4 + (n - 1) * 2) : '') + '\\0') } })`)
+  const engine = new ConformerEngine({ program, model: 'm' })
+  await engine.start()
+  const all = new Int16Array([7, 8, -9, 10])
+  assert.equal(await engine.transcribe(all.subarray(0, 3)), '3 -9')
+  assert.deepEqual(
+    await Promise.all([engine.transcribe(all), engine.transcribe(all.subarray(0, 2))]),
+    ['4 10', '2 8'],
+  )
+  engine.stop()
+  await assert.rejects(new ConformerEngine({ program: '/nowhere', model: 'm' }).start())
 })
 test('other models: waits while loading, and asks each kind in its own way', { skip }, async () => {
   const program =

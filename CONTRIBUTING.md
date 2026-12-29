@@ -10,23 +10,19 @@ and good bug reports count too.
 Start with `pnpm install` and `pnpm check`. The rules that must not be broken, such as never saving
 sound, are in [AGENTS.md](AGENTS.md).
 
-## Most wanted: a speech model that understands Burmese
+## Most wanted: speech models for one language
 
-Whisper understands spoken Burmese badly. If you know or can train a better model, please add it. It
-must be a Whisper model in the format of whisper.cpp (`.bin`). Put `"recommend_lang": ["my"]` in its
-entry, and the app offers it first to everybody who chooses Burmese as the spoken language. The same
-works for every other language.
+Whisper knows about 100 languages, but many of them badly. For Burmese the app has a better model since
+[myanmar_asr](https://huggingface.co/freococo/myanmar_asr). If you know or can train one for your
+language, please add it:
 
-Places to start, all Apache 2.0. The numbers are those of their authors. We have not tried them yet.
+- A **Whisper** model in the format of whisper.cpp (`.bin`). `models/convert-h5-to-ggml.py` in
+  whisper.cpp converts one from Hugging Face.
+- A model with the same design as **myanmar_asr**. `scripts/conformer.py` converts it, and `kind` is
+  `conformer`.
+- Anything else needs a new engine, so open an issue first.
 
-| Model | Errors | What it needs |
-| --- | --- | --- |
-| [whisper-medium-myanmar](https://huggingface.co/chuuhtetnaing/whisper-medium-myanmar) | 49% of words | Convert it with `models/convert-h5-to-ggml.py` of whisper.cpp |
-| [whisper-burmese](https://huggingface.co/t-chon/whisper-burmese) | 19% of characters | The same, but it is larger |
-| [myanmar_asr](https://huggingface.co/freococo/myanmar_asr) | 9 to 12% of syllables | It is not a Whisper model, so the app needs a second speech engine. Open an issue first |
-
-The numbers count different things and come from different recordings, so do not compare them with
-each other.
+Put your language in `recommend_lang`, and the app offers the model first to everybody who chooses it.
 
 ## Add a model
 
@@ -63,12 +59,13 @@ language that a reviewer can read, and a normal sentence takes less than about 2
 |---|---|
 | `id` | Unique name: small letters, numbers, dots and dashes |
 | `role` | `speech` or `translation` |
-| `kind` | How the model is asked: `whisper`, `voxnexus`, `translategemma`, or `chat` for all others |
+| `kind` | How the model is asked: `whisper`, `conformer`, `voxnexus`, `translategemma`, or `chat` for all others |
 | `size`, `sha256` | Of the file. The app refuses a file that does not match |
 | `memory` | GB it needs while running. The app recommends a model that uses at most a quarter of the computer's memory |
 | `url` | Where the app downloads it. Leave it out when people must accept something on the page first |
 | `page` | The web page of the model |
 | `prompt` | Optional, for `chat`: the exact request the model was trained on, with `{source}`, `{target}` and `{text}` |
+| `languages` | Only for a speech model that knows a few languages: their codes. The app uses it for these and nothing else |
 | `recommend_lang` | Codes of the languages you tried and found good, such as `["my", "th"]`: what is spoken for `speech`, the target for `translation`. The app offers the model first to people who chose one of them |
 | `about` | Why somebody would choose it, by language |
 

@@ -1,7 +1,8 @@
-// Builds the three engines for this computer into resources/engines/<platform>-<arch>/. Usage: pnpm engines
+// Builds the four engines for this computer into resources/engines/<platform>-<arch>/. Usage: pnpm engines
 // Needs git, a C++ compiler, and either cmake or uv (uv then fetches cmake).
 // Tested on Apple Silicon. The Windows path is written but not tested yet (task 0.2).
 import { execFileSync } from 'node:child_process'
+import crypto from 'node:crypto'
 import fs from 'node:fs'
 import path from 'node:path'
 
@@ -60,6 +61,16 @@ const ENGINES = [
       '-DLLAMA_OPENSSL=OFF',
     ],
   },
+  {
+    // Our own program for speech models that are not Whisper. It uses the ggml library inside whisper.cpp.
+    name: 'conformer-cli',
+    source: 'whisper-server',
+    folder: 'engines/conformer',
+    repo: 'https://github.com/ggml-org/whisper.cpp.git',
+    tag: 'v1.9.4',
+    commit: '927cfce34f31707e17f2bff35c349632fb9e2c3a',
+    flags: ['-DGGML_METAL=OFF', `-DGGML=${path.join(work, 'whisper-server/ggml')}`],
+  },
 ]
 // GGML_NATIVE=OFF: otherwise the program uses this computer's CPU instructions and can crash on others.
 const COMMON = [
@@ -117,15 +128,22 @@ function clone(engine, folder) {
   }
 }
 
+/** Our own source is part of the version, so a change is built again. @param {typeof ENGINES[number]} engine */
+function versionOf({ commit, folder }) {
+  if (!folder) return commit
+  const hash = crypto.createHash('sha256')
+  for (const file of ['CMakeLists.txt', 'main.cpp']) {
+    hash.update(fs.readFileSync(path.join(root, folder, file), 'utf8').replaceAll('\r\n', '\n'))
+  }
+  return `${commit} ${hash.digest('hex')}`
+}
+
 fs.mkdirSync(out, { recursive: true })
 for (const engine of ENGINES) {
+  const version = versionOf(engine)
   const file = path.join(out, engine.name + exe)
   const stamp = path.join(out, `${engine.name}.version`)
-  if (
-    fs.existsSync(file) &&
-    fs.existsSync(stamp) &&
-    fs.readFileSync(stamp, 'utf8') === engine.commit
-  ) {
+  if (fs.existsSync(file) && fs.existsSync(stamp) && fs.readFileSync(stamp, 'utf8') === version) {
     console.log(`${engine.name} ${engine.tag}: already built`)
     continue
   }
@@ -140,7 +158,8 @@ for (const engine of ENGINES) {
     )
   const cmake = findCmake()
   const build = path.join(source, engine.source ? `build-${engine.name}` : 'build')
-  run(cmake, ['-S', source, '-B', build, ...COMMON, ...engine.flags])
+  const project = engine.folder ? path.join(root, engine.folder) : source
+  run(cmake, ['-S', project, '-B', build, ...COMMON, ...engine.flags])
   run(cmake, ['--build', build, '--config', 'Release', '--target', engine.name, '--parallel'])
   const built = ['bin', 'bin/Release']
     .map((d) => path.join(build, d, engine.name + exe))
@@ -152,6 +171,6 @@ for (const engine of ENGINES) {
     run('strip', ['-x', file])
     run('codesign', ['-f', '-s', '-', file])
   }
-  fs.writeFileSync(stamp, engine.commit)
+  fs.writeFileSync(stamp, version)
   console.log(`${engine.name}: ${(fs.statSync(file).size / 1e6).toFixed(1)} MB`)
 }

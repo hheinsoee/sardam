@@ -61,7 +61,7 @@ You need a Mac with an Apple chip, the Xcode command line tools, Node 22.12 or n
 git clone https://github.com/hheinsoee/sardam.git
 cd sardam
 pnpm install
-pnpm engines    # builds the three engines, a few minutes the first time
+pnpm engines    # builds the four engines, a few minutes the first time
 pnpm pack:dir   # makes dist/mac-arm64/SarDam.app
 open dist/mac-arm64/SarDam.app
 ```
@@ -92,6 +92,7 @@ terms:
 |---|---|
 | [whisper.cpp](https://github.com/ggml-org/whisper.cpp) and the Whisper models | MIT |
 | [voxnexus-mt.cpp](https://github.com/VoxNexusAI/voxnexus-mt.cpp) and [llama.cpp](https://github.com/ggml-org/llama.cpp) | MIT |
+| [myanmar_asr](https://huggingface.co/freococo/myanmar_asr) by freococo (Burmese speech) | Apache-2.0 |
 | [VoxNexus-MT-0.6B](https://huggingface.co/voxnexusai/VoxNexus-MT-0.6B-GGUF) (translation) | VoxNexus MT Community License 1.0 and the Gemma Terms of Use |
 | [Hy-MT3 1.8B](https://huggingface.co/tencent/Hy-MT3-1.8B-GGUF) (translation) | Apache-2.0 |
 | [Electron](https://github.com/electron/electron) | MIT, and the licences of Chromium |

@@ -1,8 +1,8 @@
-/** @import { CatalogueModel, Model, ModelProblem, ModelRole, ModelState } from '../shared/types.js' */
+/** @import { CatalogueModel, Model, ModelProblem, ModelState } from '../shared/types.js' */
 import { constants } from 'node:fs'
 import fs from 'node:fs/promises'
 import path from 'node:path'
-import { kindOf } from '../core/models.js'
+import { kindOf, pickModel } from '../core/models.js'
 import { sha256 } from './download.js'
 import { readGguf } from './gguf.js'
 
@@ -34,8 +34,8 @@ export class ModelStore {
       }
       const model = this.known.find((m) => m.sha256 === entry.sha256)
       if (model) {
-        const { id, role, kind, name, prompt } = model
-        return { id, role, kind, name, prompt, ...place }
+        const { id, role, kind, name, prompt, languages } = model
+        return { id, role, kind, name, prompt, languages, ...place }
       }
     }
     if (format === 'lmgg') {
@@ -52,7 +52,8 @@ export class ModelStore {
   }
 
   /**
-   * @param {{ speech?: string, translation?: string }} [chosen] File names of the models to use.
+   * @param {{ speech?: string, translation?: string, language?: string }} [chosen] File names of the
+   * models to use, and what people speak.
    * @returns {Promise<Pick<ModelState, 'installed' | 'ready' | 'problems'>>}
    */
   async scan(chosen = {}) {
@@ -74,13 +75,12 @@ export class ModelStore {
     const rank = (/** @type {Model} */ m) =>
       m.id ? this.known.findIndex((k) => k.id === m.id) : this.known.length
     found.sort((a, b) => rank(a) - rank(b))
-    const pick = (/** @type {ModelRole} */ role) => {
-      const options = found.filter((m) => m.role === role)
-      return options.find((m) => m.file === chosen[role]) ?? options[0] ?? null
-    }
     return {
       installed: found,
-      ready: { speech: pick('speech'), translation: pick('translation') },
+      ready: {
+        speech: pickModel(found, 'speech', chosen.speech, chosen.language),
+        translation: pickModel(found, 'translation', chosen.translation),
+      },
       problems,
     }
   }

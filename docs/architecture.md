@@ -13,7 +13,7 @@ flowchart LR
   W[Audio worklet<br/>16 kHz mono] --> S[Segmenter]
   S -->|speech so far, every 1.2 s| Q[Queue]
   S -->|finished speech| Q
-  Q --> T[whisper-server]
+  Q --> T[whisper-server<br/>or conformer-cli]
   T --> C[Cut into complete parts]
   C --> M{Translation wanted?}
   M -->|yes| E[voxnexus-mt-cli<br/>or llama-server]
@@ -33,6 +33,7 @@ Only one sound source is active at a time ([D6](decisions.md)).
 | Subtitle window | Captures sound, finds speech, draws the latest lines | It is always open while listening. Must be transparent and on top |
 | Main window | Transcript, settings, models, About | Can be closed while the subtitles keep running |
 | `whisper-server` | Speech to text. Stays loaded | A crash does not take the app down |
+| `conformer-cli` | Speech to text for one language, now Burmese. Stays loaded | Our own small program in `engines/conformer/`. Used instead of `whisper-server` |
 | `voxnexus-mt-cli` | Translation with VoxNexus-MT. Stays loaded | No other program can run this model |
 | `llama-server` | Translation with any other model. Stays loaded | Used instead of `voxnexus-mt-cli`, never together |
 
@@ -68,6 +69,7 @@ src/
   preload/     The typed bridge between main and windows
   renderer/    The two pages: HTML, CSS and JavaScript
   shared/      Types, languages
+engines/       The source of our own engine, conformer-cli
 scripts/       Engine builds, model tools, running the app with a sound file
 resources/     Icons, and built engines (engines are not committed)
 site/          Landing page, published by GitHub Pages
@@ -159,6 +161,11 @@ Other languages, strong accents and bad microphones are **[unproven]**.
 One request runs at a time. On a crash or a timeout the engine restarts once, then the line is shown
 without a translation and the next one continues. Engines and the first translation are loaded
 before listening starts, so the first line is not late.
+
+**`conformer-cli`** reads the number of samples and the samples from its input, and answers with the
+text and a zero, so no port is opened. It writes a space where the speaker paused. A model for one
+language lists it in `languages`, and `pickModel()` uses it only for that language. When somebody
+chooses that spoken language, the app changes to it by itself.
 
 **VoxNexus-MT** runs in `voxnexus-mt-cli`. The app writes one line to its input and reads one
 translation back. The languages are fixed when the process starts, so it restarts when they change.

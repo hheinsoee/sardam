@@ -16,13 +16,18 @@ import path from 'node:path'
 import contributors from '../../contributors.json' with { type: 'json' }
 import { LINKS, readLinks } from '../core/links.js'
 import { localeFor } from '../core/locales.js'
-import { bestFor, fileNameOf, keepOwned, readList, recommended } from '../core/models.js'
+import { bestFor, fileNameOf, keepOwned, knows, readList, recommended } from '../core/models.js'
 import { Session } from '../core/session.js'
 import { DEFAULTS, parseSettings } from '../core/settings.js'
 import { day, toText } from '../core/transcript.js'
 import { isLocaleCode, isTarget, needsTranslation } from '../shared/languages.js'
 import { DownloadError, download } from './download.js'
-import { ChatTranslationEngine, SpeechEngine, TranslationEngine } from './engines.js'
+import {
+  ChatTranslationEngine,
+  ConformerEngine,
+  SpeechEngine,
+  TranslationEngine,
+} from './engines.js'
 import { LocaleStore } from './locale-store.js'
 import { MainWindow } from './main-window.js'
 import { MenuBar } from './menu-bar.js'
@@ -102,7 +107,7 @@ function run() {
   }
   /** The transcript. It exists only here until someone saves it. @type {Line[]} */
   let lines = []
-  /** @type {{ speech: SpeechEngine, translation: TranslationEngine | ChatTranslationEngine | null, translationPath?: string, loading?: string, session: Session } | null} */
+  /** @type {{ speech: SpeechEngine | ConformerEngine, translation: TranslationEngine | ChatTranslationEngine | null, translationPath?: string, loading?: string, session: Session } | null} */
   let engines = null
   /** The models that did not start, so we do not try the same ones again and again. */
   let failedKey = ''
@@ -154,15 +159,20 @@ function run() {
     // nothing about the reader, because most people know the word for it.
     const isSetup = !state.models.ready.translation && !next.target && chosen !== before.uiLanguage
     if (isSetup && chosen !== 'en' && isTarget(chosen)) settings.target = chosen
+    if (settings.language !== before.language && !next.speechModel) {
+      // A model made for this language is better than one that knows a little of every language.
+      const special = state.models.installed.find((m) => m.languages?.includes(settings.language))
+      if (special) settings.speechModel = special.file
+    }
     saveSettings(settingsFile, settings)
     update({ settings, locale: locales.get(chosen), locales: locales.choices })
     if (
       settings.speechModel !== before.speechModel ||
-      settings.translationModel !== before.translationModel
+      settings.translationModel !== before.translationModel ||
+      settings.language !== before.language // another speech model may know it
     ) {
       void checkModels()
-    }
-    if (settings.language !== before.language || settings.target !== before.target) {
+    } else if (settings.target !== before.target) {
       void loadEngines() // the translation model may be needed now, or no longer
     }
   }
@@ -267,7 +277,8 @@ function run() {
         },
       })
       show(null)
-      change(role === 'speech' ? { speechModel: file } : { translationModel: file })
+      if (role === 'translation') change({ translationModel: file })
+      else if (knows(model, state.settings.language)) change({ speechModel: file })
       await checkModels()
     } catch (error) {
       if (stopper.signal.aborted) show(null)
@@ -288,14 +299,21 @@ function run() {
     if (checking) return
     checking = true
     try {
-      const { speechModel: speech, translationModel: translation } = state.settings
-      const found = await store.scan({ speech, translation })
+      const { speechModel: speech, translationModel: translation, language } = state.settings
+      const found = await store.scan({ speech, translation, language })
       update({ models: { ...state.models, ...found, checking: false } })
       await loadEngines()
     } finally {
       checking = false
     }
     if (checkAgain) await checkModels()
+  }
+
+  /** @param {Model} model */
+  function speechEngine({ kind, path: model }) {
+    return kind === 'conformer'
+      ? new ConformerEngine({ program: program('conformer-cli'), model })
+      : new SpeechEngine({ program: program('whisper-server'), model })
   }
 
   /** @param {Model} model */
@@ -329,7 +347,7 @@ function run() {
     stopEngines()
     update({ engines: 'loading' })
     const next = {
-      speech: new SpeechEngine({ program: program('whisper-server'), model: speech.path }),
+      speech: speechEngine(speech),
       translation: model && translationEngine(model),
       translationPath: model?.path,
     }

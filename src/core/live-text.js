@@ -42,11 +42,19 @@ const PHRASES = {
   strong: /[.!?။៕។]+(?=\s|$)|[။៕។]/g,
   weak: /[၊,]|\s+/g,
 }
+/**
+ * Our Burmese speech model writes no punctuation, only a space where the speaker paused. After one of
+ * these endings such a pause is the end of a sentence. "သည်" is not one of them: it also marks the subject.
+ */
+const BURMESE = {
+  ...PHRASES,
+  strong: /[.!?။]+(?=\s|$)|။|(?<=တယ်|မယ်|ဘူး|ပါပြီ|လား|လဲ|နော်|ပေါ့|ပါစေ)(?=\s|$)/g,
+}
 /** @type {Partial<Record<LanguageCode, typeof SPACED>>} */
 const RULES = {
   th: PHRASES,
   km: PHRASES,
-  my: PHRASES,
+  my: BURMESE,
   zh: {
     ...SPACED,
     join: '',

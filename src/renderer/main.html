@@ -75,7 +75,19 @@
     </main>
 
     <main id="page-models" class="page" hidden>
-      <h1 id="setupTitle"></h1>
+      <div class="title">
+        <h1 id="setupTitle"></h1>
+        <div class="actions">
+          <button id="refresh"><i data-icon="refresh-cw"></i><span data-t="refresh"></span></button>
+          <button data-link="addModel">
+            <i data-icon="lightbulb"></i><span data-t="suggest"></span>
+          </button>
+        </div>
+      </div>
+      <div class="list-from">
+        <button id="list-address" class="address" data-link="models"></button>
+        <p id="list-news" role="status"></p>
+      </div>
       <p id="setupText" data-t="setupText"></p>
       <button id="get" class="primary"></button>
       <h2><i data-icon="audio-lines"></i><span data-t="speechModel"></span></h2>
@@ -84,14 +96,6 @@
       <h2><i data-icon="languages"></i><span data-t="translationModel"></span></h2>
       <p id="none-for-translation" class="none-for"></p>
       <ul id="translation" class="models"></ul>
-      <div class="actions">
-        <button id="refresh"><i data-icon="refresh-cw"></i><span data-t="refresh"></span></button>
-        <button data-link="addModel">
-          <i data-icon="lightbulb"></i><span data-t="suggest"></span>
-        </button>
-      </div>
-      <p id="list-news" role="status"></p>
-      <button id="list-address" class="address" data-link="models"></button>
       <h2><i data-icon="file-plus"></i><span data-t="ownTitle"></span></h2>
       <p data-t="ownText"></p>
       <div class="actions">

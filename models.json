@@ -35,6 +35,24 @@
       }
     },
     {
+      "id": "myanmar-asr-f16",
+      "role": "speech",
+      "kind": "conformer",
+      "name": "Myanmar ASR",
+      "licence": "Apache-2.0",
+      "size": 39084864,
+      "sha256": "f06dd4c5b65715e81706596fd59e91dc655fcf6fa9394d8e5244a5268fd52eba",
+      "memory": 0.1,
+      "url": "https://github.com/hheinsoee/sardam/releases/download/models/myanmar-asr-f16.gguf",
+      "page": "https://huggingface.co/freococo/myanmar_asr",
+      "languages": ["my"],
+      "recommend_lang": ["my"],
+      "about": {
+        "en": "Made for Burmese, and understands nothing else. In our test it got 9 of 10 letters right, and it is very fast. It writes numbers as words, and no punctuation.",
+        "my": "မြန်မာစကားအတွက် သီးသန့် လုပ်ထားတာပါ။ တခြားဘာသာစကား နားမလည်ပါ။ ကျွန်တော်တို့ စမ်းကြည့်တော့ စာလုံး ၁၀ လုံးမှာ ၉ လုံးလောက် မှန်ပြီး အရမ်းမြန်ပါတယ်။ ဂဏန်းတွေကို စာနဲ့ ရေးပြီး ပုဒ်မ မထည့်ပါ။"
+      }
+    },
+    {
       "id": "voxnexus-mt-0.6b-q4",
       "role": "translation",
       "kind": "voxnexus",

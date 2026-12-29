@@ -67,5 +67,5 @@ the smaller speech model. It never drops sentences silently.
 - The app is not only for meetings and not only for Burmese.
 - Accuracy matters more than speed, but nobody should wait long and then get many lines at once.
 
-"Burmese as a spoken language" is in the list because Whisper offers it, but Whisper is weak at
-Burmese. Nobody has judged it yet.
+Whisper is weak at spoken Burmese, so Burmese has its own speech model since 2026-12-29
+([D20](decisions.md)).

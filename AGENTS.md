@@ -84,7 +84,7 @@ same change as the code.
 | `pnpm dev` | Run the app |
 | `pnpm check` | Types, formatting and tests. Run before finishing any task |
 | `pnpm format` | Fix the formatting |
-| `pnpm engines` | Build the three engines for this computer |
+| `pnpm engines` | Build the four engines for this computer |
 | `pnpm model:add <link>` | Add a model to `models.json` ([how](CONTRIBUTING.md#add-a-model)) |
 | `pnpm model:try <id> [from] [to]` | Translate a few sentences with a listed model |
 | `pnpm exec electron scripts/try-app.mjs …` | Run the real app with a sound file and save pictures. Usage is in the file |

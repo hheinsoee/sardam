@@ -254,3 +254,28 @@ could become old. The landing page gets the same addresses when it is published.
 **By hand:** `README.md` and `.github/FUNDING.yml` are shown by GitHub itself, so change the Support
 address there too. It is not the file with the choices of a user, which is also called
 `settings.json` but is in the user data folder.
+
+## D20. Burmese speech has its own model and engine
+
+**Choice:** [myanmar_asr](https://huggingface.co/freococo/myanmar_asr) by freococo (Apache 2.0), run
+by our own `conformer-cli`. Asked for by the owner on 2026-12-29, because Whisper does not work for
+Burmese.
+
+**Tested on 2026-12-29** with 80 Burmese recordings of Google FLEURS up to 14 seconds long, on an
+Apple M4: 10.1% of characters and 14.6% of syllables wrong, about 0.06 seconds for a recording. It
+wrote nothing for silence and noise.
+
+**Why our own engine:** the model is not a Whisper model, and no engine we have can run it. ONNX
+Runtime would add a large dependency ([D13](#d13-plain-javascript-without-a-build-step)). The program
+is one file on top of the ggml library that whisper.cpp already brings, 1.5 MB when built. It wrote
+exactly the same text as the original on all 80 recordings.
+
+**The file:** `scripts/conformer.py` makes a `.gguf` of 39 MB from the original of 95 MB. It is on our
+GitHub releases page under the tag `models`, with the licence. That release must never be marked
+"latest", because the landing page downloads the app from the latest one.
+
+**Limits:** it knows only Burmese, so English words in a Burmese sentence come out as Burmese
+syllables. It writes numbers as words and no punctuation. A pause after an ending such as တယ် counts as
+the end of a sentence.
+
+**Not tested:** Windows, noisy rooms, several people at once, and regional accents.

@@ -8,6 +8,7 @@ import {
   keepOwned,
   mistakesIn,
   readList,
+  pickModel,
   recommended,
 } from '../src/core/models.js'
 import { isLanguage, isTarget } from '../src/shared/languages.js'
@@ -40,6 +41,8 @@ test('a list from the internet: entries this version cannot use are left out', (
     { ...first, id: 'g', sha256: '1'.repeat(64), about: { en: 'x', my: {} } },
     { ...first, id: 'h', sha256: '2'.repeat(64), recommend_lang: 'my' },
     { ...first, id: 'i', sha256: '3'.repeat(64), recommend_lang: ['Burmese'] },
+    { ...first, id: 'j', sha256: '4'.repeat(64), languages: ['xx'] },
+    { ...first, id: 'k', sha256: '5'.repeat(64), kind: 'conformer' }, // which languages?
     first, // twice
   ]
   assert.deepEqual(readList({ models: [...MODELS, ...wrong] }), MODELS)
@@ -56,6 +59,19 @@ test('a new list never takes away a model that somebody has', () => {
   assert.deepEqual(keepOwned([a, newB], [a, b], []), [a, newB])
 })
 
+test('a speech model that knows one language is used only for that language', () => {
+  const place = { path: '/x', size: 1, name: 'x', role: /** @type {const} */ ('speech') }
+  const whisper = { ...place, id: 'w', kind: /** @type {const} */ ('whisper'), file: 'w.bin' }
+  const small = { ...whisper, id: 's', file: 's.bin' }
+  const burmese = { ...place, id: 'b', kind: /** @type {const} */ ('conformer'), file: 'b.gguf', languages: [/** @type {const} */ ('my')] } // prettier-ignore
+  const installed = [whisper, small, burmese]
+  assert.equal(pickModel(installed, 'speech', 'b.gguf', 'my'), burmese)
+  assert.equal(pickModel(installed, 'speech', 'b.gguf', 'en'), whisper)
+  assert.equal(pickModel(installed, 'speech', 's.bin', 'my'), small)
+  assert.equal(pickModel([burmese], 'speech', 'b.gguf', 'en'), null)
+  assert.equal(recommended('speech', 8, 'my')?.id, 'myanmar-asr-f16')
+  assert.equal(recommended('speech', 8, 'th')?.kind, 'whisper')
+})
 test('the recommended model fits the memory of the computer', () => {
   const model = (/** @type {string} */ id, /** @type {number} */ memory, url = 'https://x/a.bin') =>
     ({ ...MODELS[0], id, memory, url }) // prettier-ignore

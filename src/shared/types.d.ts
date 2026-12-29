@@ -97,7 +97,7 @@ export interface Contributor {
 export type ModelRole = 'speech' | 'translation'
 export type ModelProblem = 'incomplete' | 'unsupported'
 /** Which program runs a model, and how it wants to be asked. */
-export type ModelKind = 'whisper' | 'voxnexus' | 'translategemma' | 'chat'
+export type ModelKind = 'whisper' | 'conformer' | 'voxnexus' | 'translategemma' | 'chat'
 /** One entry of models.json. */
 export interface CatalogueModel {
   id: string
@@ -114,6 +114,8 @@ export interface CatalogueModel {
   page: string
   /** What to ask a chat model, with {source}, {target} and {text}. */
   prompt?: string
+  /** For a speech model that knows only some languages: their codes. Whisper knows all of them. */
+  languages?: LanguageCode[]
   /** Codes of the languages it was tried with and is good at. For speech what is spoken, else the target. */
   recommend_lang?: string[]
   /** Why somebody would choose it. English is shown where a translation is missing. */
@@ -130,6 +132,7 @@ export interface Model {
   path: string
   size: number
   prompt?: string
+  languages?: LanguageCode[]
 }
 export interface Download {
   received: number

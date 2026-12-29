@@ -1,4 +1,5 @@
 /** @import { Links } from '../core/links.js' */
+/** @import { LanguageCode } from '../shared/languages.js' */
 /** @import { IconName } from './icons.js' */
 /** @import { AppState, CatalogueModel, Line, LocaleChoice, MainBridge, ModelProblem, ModelRole } from '../shared/types.js' */
 import { clock } from '../core/transcript.js'
@@ -102,8 +103,13 @@ function drawModels(role) {
     if (action) face(button, ...action)
     button.onclick = onclick ?? null
   }
-  const use = (/** @type {string} */ file) => () =>
-    bridge.change(role === 'speech' ? { speechModel: file } : { translationModel: file })
+  const { language } = state.settings
+  /** Somebody who picks a model that knows only Burmese wants to hear Burmese. @param {string} file @param {LanguageCode[]} [knows] */
+  const use = (file, knows) => () => {
+    if (role === 'translation') return bridge.change({ translationModel: file })
+    const isKnown = !knows || knows.includes(language)
+    bridge.change({ speechModel: file, language: isKnown ? language : knows[0] })
+  }
 
   for (const [index, { id, url, page, name, about, licence, ...model }] of listed.entries()) {
     const languages = (model.recommend_lang ?? [])
@@ -123,10 +129,13 @@ function drawModels(role) {
     address.onclick = () => bridge.openModelPage(id)
     const file = installed.find((m) => m.id === id)?.file
     const download = downloads[id]
-    // It helps people who have nothing yet. Later it would only raise doubts about their choice.
-    inside(list.children[index], '.tag').hidden = !!ready[role] || recommended[role] !== id
+    // Not for somebody whose model is good at this language too. It would only raise doubts.
+    const code = role === 'speech' ? language : state.settings.target
+    const inUse = catalogue.find((m) => m.id === ready[role]?.id)
+    const isFine = !!ready[role] && (!inUse || !!inUse.recommend_lang?.includes(code))
+    inside(list.children[index], '.tag').hidden = isFine || recommended[role] !== id
     if (ready[role]?.id === id) fill(index, { ...show, mark: t.inUse }, null)
-    else if (file) fill(index, show, ['check', t.use], use(file))
+    else if (file) fill(index, show, ['check', t.use], use(file, model.languages))
     else if (!url) fill(index, show, ['external-link', t.openPage], () => bridge.openModelPage(id))
     else if (!download) fill(index, show, ['download', t.download], () => bridge.download([id]))
     else if (download.problem) {

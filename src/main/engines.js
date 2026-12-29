@@ -206,26 +206,22 @@ export function cleanAnswer(answer) {
   return /^["“「].*["”」]$/.test(line) ? line.slice(1, -1).trim() : line
 }
 
-/** Translation through voxnexus-mt-cli. Its two languages are fixed when it starts. @implements {Translator} */
-export class TranslationEngine {
-  /** @param {{ program: string, model: string }} options */
-  constructor({ program, model }) {
+/** A program that stays loaded. It reads requests from its input and ends each answer with a zero. */
+class Pipe {
+  /** @param {string} program @param {string[]} args */
+  constructor(program, args) {
     this.program = program
-    this.model = model
-    /** @type {{ child: import('node:child_process').ChildProcessWithoutNullStreams, languages: string } | null} */
-    this.running = null
+    this.args = args
+    /** @type {import('node:child_process').ChildProcessWithoutNullStreams | null} */
+    this.child = null
     /** @type {{ done: (text: string) => void, fail: (error: Error) => void }[]} */
     this.waiting = []
   }
 
-  /** @param {LanguageCode} from @param {TargetCode} to */
-  #start(from, to) {
-    const languages = `${from} ${to}`
-    if (this.running?.languages === languages) return this.running.child
-    this.stop()
-    const args = ['-m', this.model, '-s', LANGUAGES[from], '-t', TARGETS[to], '--output-nul']
-    const child = spawn(this.program, args)
-    this.running = { child, languages }
+  #start() {
+    if (this.child) return this.child
+    const child = spawn(this.program, this.args)
+    this.child = child
     let buffer = Buffer.alloc(0)
     child.stdout.on('data', (data) => {
       buffer = Buffer.concat([buffer, data])
@@ -236,39 +232,89 @@ export class TranslationEngine {
     child.stderr.resume()
     child.stdin.on('error', () => {}) // reported by 'exit' or 'error'
     child.on('error', (error) => this.#ended(child, error))
-    child.on('exit', () => this.#ended(child, new Error('voxnexus-mt-cli stopped')))
+    child.on('exit', () => this.#ended(child, new Error(`${path.basename(this.program)} stopped`)))
     return child
   }
 
   /** @param {object} child @param {Error} error */
   #ended(child, error) {
-    if (this.running?.child !== child) return
-    this.running = null
+    if (this.child !== child) return
+    this.child = null
     for (const job of this.waiting.splice(0)) job.fail(error)
+  }
+
+  /** @param {string | Buffer} request @returns {Promise<string>} */
+  async ask(request) {
+    const child = this.#start()
+    /** @type {Promise<string>} */
+    const answer = new Promise((done, fail) => this.waiting.push({ done, fail }))
+    const timer = setTimeout(() => this.stop(), TIMEOUT)
+    child.stdin.write(request)
+    return answer.finally(() => clearTimeout(timer))
+  }
+
+  stop() {
+    const { child } = this
+    if (!child) return
+    this.#ended(child, new Error(`${path.basename(this.program)} was stopped`))
+    child.kill()
+  }
+}
+
+/** Speech to text through our own conformer-cli, for models that know one language well. @implements {Transcriber} */
+export class ConformerEngine {
+  /** @param {{ program: string, model: string }} options */
+  constructor({ program, model }) {
+    this.model = model
+    this.pipe = new Pipe(program, ['-m', model])
+  }
+
+  /** Loads the model, so the first words do not wait for it. */
+  async start() {
+    await this.transcribe(new Int16Array(16000))
+  }
+
+  /** @param {Int16Array} pcm */
+  transcribe(pcm) {
+    const count = Buffer.alloc(4)
+    count.writeUInt32LE(pcm.length)
+    const sound = Buffer.from(pcm.buffer, pcm.byteOffset, pcm.byteLength)
+    return twice(() => this.pipe.ask(Buffer.concat([count, sound])))
+  }
+
+  stop() {
+    this.pipe.stop()
+  }
+}
+
+/** Translation through voxnexus-mt-cli. Its two languages are fixed when it starts. @implements {Translator} */
+export class TranslationEngine {
+  /** @param {{ program: string, model: string }} options */
+  constructor({ program, model }) {
+    this.program = program
+    this.model = model
+    this.languages = ''
+    /** @type {Pipe | null} */
+    this.pipe = null
   }
 
   /** @param {string} text @param {LanguageCode} from @param {TargetCode} to */
   translate(text, from, to) {
     return twice(async () => {
-      const child = this.#start(from, to)
-      /** @type {Promise<string>} */
-      const answer = new Promise((done, fail) => this.waiting.push({ done, fail }))
-      const timer = setTimeout(() => this.stop(), TIMEOUT)
-      child.stdin.write(`${text.replace(/\s+/g, ' ')}\n`)
-      try {
-        const translation = await answer
-        if (!translation) throw new Error('empty translation')
-        return translation
-      } finally {
-        clearTimeout(timer)
+      const languages = `${from} ${to}`
+      if (!this.pipe || this.languages !== languages) {
+        this.stop()
+        const args = ['-m', this.model, '-s', LANGUAGES[from], '-t', TARGETS[to], '--output-nul']
+        this.pipe = new Pipe(this.program, args)
+        this.languages = languages
       }
+      const translation = await this.pipe.ask(`${text.replace(/\s+/g, ' ')}\n`)
+      if (!translation) throw new Error('empty translation')
+      return translation
     })
   }
 
   stop() {
-    const child = this.running?.child
-    if (!child) return
-    this.#ended(child, new Error('voxnexus-mt-cli was stopped'))
-    child.kill()
+    this.pipe?.stop()
   }
 }

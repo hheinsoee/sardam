@@ -1,6 +1,6 @@
-/** @import { CatalogueModel, ModelKind, ModelRole } from '../shared/types.js' */
+/** @import { CatalogueModel, Model, ModelKind, ModelRole } from '../shared/types.js' */
 import list from '../../models.json' with { type: 'json' }
-import { isLocaleCode } from '../shared/languages.js'
+import { isLanguage, isLocaleCode } from '../shared/languages.js'
 
 /** The models the app offers, best first. They are recognised by SHA-256, never by file name. */
 export const MODELS = /** @type {CatalogueModel[]} */ (list.models)
@@ -9,7 +9,7 @@ export const MODELS = /** @type {CatalogueModel[]} */ (list.models)
 export const fileNameOf = (url) => decodeURIComponent(new URL(url).pathname.split('/').at(-1) ?? '')
 
 const KINDS = /** @type {Record<string, string[]>} */ ({
-  speech: ['whisper'],
+  speech: ['whisper', 'conformer'],
   translation: ['voxnexus', 'translategemma', 'chat'],
 })
 /** @param {unknown} value @returns {value is string} */
@@ -34,7 +34,7 @@ function hasModelName(url) {
 export function mistakesIn(entry) {
   const { id, role, kind, name, licence, size, sha256, memory, url, page, prompt, about } =
     Object(entry)
-  const languages = Object(entry).recommend_lang
+  const { languages, recommend_lang: best } = Object(entry)
   const kinds = isText(role) && Object.hasOwn(KINDS, role) ? KINDS[role] : []
   /** @type {[boolean, string][]} */
   const rules = [
@@ -56,8 +56,17 @@ export function mistakesIn(entry) {
       'prompt: needs {target} and {text}',
     ],
     [
-      languages === undefined || (Array.isArray(languages) && languages.every(isLocaleCode)),
+      best === undefined || (Array.isArray(best) && best.every(isLocaleCode)),
       'recommend_lang: a list of standard language codes (BCP 47), such as my or zh-Hant',
+    ],
+    [
+      languages === undefined
+        ? kind !== 'conformer'
+        : role === 'speech' &&
+          Array.isArray(languages) &&
+          !!languages[0] &&
+          languages.every(isLanguage),
+      'languages: for a speech model that knows only some languages, their codes in src/shared/languages.js',
     ],
     [
       isText(about?.en) && !/todo/i.test(about.en) && Object.values(about).every(isText),
@@ -99,6 +108,20 @@ export function keepOwned(next, current, owned) {
   return [...next.filter((n) => !kept.some((k) => isTwin(n, k))), ...kept]
 }
 
+/** Most speech models know every language in the menu, some know only a few. @param {{ languages?: string[] }} model @param {string} language */
+export const knows = ({ languages }, language) => !languages || languages.includes(language)
+
+/**
+ * The model to use for a role. A chosen model that does not know the language waits until it is
+ * needed again.
+ * @param {Model[]} installed Best first. @param {ModelRole} role
+ * @param {string} [chosen] Its file name. @param {string} [language] What people speak.
+ */
+export function pickModel(installed, role, chosen, language = '') {
+  const options = installed.filter((m) => m.role === role && knows(m, language))
+  return options.find((m) => m.file === chosen) ?? options[0] ?? null
+}
+
 /**
  * What to download for somebody who does not know which model to choose: the first one that leaves
  * most of the memory to other programs. Models that are recommended for the language go first.
@@ -108,7 +131,7 @@ export function keepOwned(next, current, owned) {
  * @returns {CatalogueModel | undefined}
  */
 export function recommended(role, memory, language = '', models = MODELS) {
-  const options = models.filter((m) => m.role === role && m.url)
+  const options = models.filter((m) => m.role === role && m.url && knows(m, language))
   const smallest = [...options].sort((a, b) => a.memory - b.memory)[0]
   const fits = options.filter((m) => m.memory * 4 <= memory)
   return fits.find((m) => m.recommend_lang?.includes(language)) ?? fits[0] ?? smallest
