@@ -316,3 +316,13 @@ in another language (the owner, 2026-12-29).
 hear read them, and Burmese letters touch when lines are close.
 
 **Gold** is for Start, the open tab, and the one button that a page or window is about.
+
+## D22. Changes go to `dev`, and the owner merges
+
+**Choice:** everybody makes a branch from `dev` and opens a pull request to `dev`. Only the owner
+merges, into `dev` and from `dev` into `main`. Releases are made by hand. Asked for by the owner on
+2026-12-29.
+
+**Why:** installed apps read models, languages, web addresses and versions from `main`, so everything
+on `main` reaches people at once. On `dev` it can be tried first. The steps are in
+[AGENTS.md](../AGENTS.md) and [CONTRIBUTING.md](../CONTRIBUTING.md).

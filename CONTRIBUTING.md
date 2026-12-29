@@ -10,6 +10,25 @@ and good bug reports count too.
 Start with `pnpm install` and `pnpm check`. The rules that must not be broken, such as never saving
 sound, are in [AGENTS.md](AGENTS.md).
 
+## Send your change
+
+1. Fork the repository on GitHub. Untick **Copy the `main` branch only**, because you need `dev`.
+2. Make a new branch from `dev`:
+
+   ```sh
+   git clone https://github.com/YOUR-NAME/sardam.git
+   cd sardam
+   git switch dev
+   git switch -c my-change
+   ```
+
+3. Make your change, run `pnpm check`, then commit and push your branch.
+4. Open a pull request **to `dev`**, not to `main`. [@hheinsoee](https://github.com/hheinsoee) reads
+   and merges it.
+
+`main` is what people use: installed apps read the list of models, the languages and the web addresses
+from it. Your change gets there when `dev` is merged into `main`.
+
 ## Most wanted: speech models for one language
 
 Whisper knows about 100 languages, but many of them badly. For Burmese the app has a better model since
@@ -90,7 +109,7 @@ Every text is in [`locales/`](locales), one JSON file for each language. You do 
 3. `languages` holds names of languages. Fill it in only where the app shows them in English.
 4. Run `pnpm check`, then `pnpm dev` to see your texts, and open a pull request.
 
-People get your language as soon as it is merged: **More languages…** in the app reads this folder
+People get your language as soon as it is on `main`: **More languages…** in the app reads this folder
 from GitHub. The next version brings it along.
 
 ## Report a problem

@@ -97,19 +97,30 @@ On macOS, test computer sound with `pnpm pack:dir`, not `pnpm dev`. macOS gives
 the audio permission to the program that started the app, so under `pnpm dev` it
 goes to your terminal, which usually cannot ask for it.
 
+## Branches
+
+- `main` is what people use. Installed apps read `models.json`, `locales/`, `settings.json` and
+  `releases.json` from it. `dev` is the next version.
+- Make a new branch from `dev` for every change, and open a pull request to `dev`. Never commit to
+  `dev` or `main` directly, except for step 5 below.
+- Only the owner merges, by hand, and decides when a version is released. Nothing is merged or released
+  automatically. `dev` goes into `main` with a merge commit, never squashed, or the two
+  drift apart. New models and languages may go to `main` that way without a new version.
+
 ## Releasing a version
 
 The app tells everybody about a version as soon as its entry in `releases.json` on `main` has
 `files`. So the installer goes online first, and `releases.json` last.
 
-1. Raise `version` in `package.json`. Write what changed at the top of `releases.json`, in English
-   and Burmese, for people who do not program. Check that everybody who helped is in
-   `contributors.json`, then run `pnpm avatars` for their pictures.
-2. `pnpm check`, `pnpm pack:installer`, then `pnpm release > notes.md`.
-3. Commit everything except `releases.json`, tag it `v1.2.3`, push the tag, and make the GitHub
-   release with `dist/SarDam-mac-arm64.dmg` and `notes.md`. Never rename the installer: the app and
-   the landing page link to that name.
-4. Commit and push `releases.json`. Then update an older copy of the app with its own button.
+1. In a pull request to `dev`: raise `version` in `package.json`. Write what changed at the top of
+   `releases.json`, in English and Burmese, for people who do not program. Check that everybody who
+   helped is in `contributors.json`, and run `pnpm avatars` for their pictures.
+2. The owner merges it, and then `dev` into `main`. The next steps are on `main`.
+3. `pnpm check`, `pnpm pack:installer`, then `pnpm release > notes.md`.
+4. Tag it `v1.2.3`, push the tag, and make the GitHub release with `dist/SarDam-mac-arm64.dmg` and
+   `notes.md`. Never rename the installer: the app and the landing page link to that name.
+5. Commit and push `releases.json`, and merge `main` back into `dev`. Then update an older copy of the
+   app with its own button.
 
 ## Where things are
 
