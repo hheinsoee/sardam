@@ -2,6 +2,22 @@
   "readme": "What changed in each version, newest first. The app reads this file from the main branch to tell people about a new version. `pnpm release` fills in `files`. Until then the app ignores the entry.",
   "releases": [
     {
+      "version": "0.1.4",
+      "date": "2026-12-29",
+      "changes": {
+        "en": [
+          "From the next version on, an update downloads only what changed: often less than 1 MB, not 130 MB. The Update button shows the size.",
+          "SarDam looks for a new version every 6 hours. Nothing is installed until you press Update.",
+          "The window about a new version no longer takes the keyboard while you type in another app."
+        ],
+        "my": [
+          "နောက်ဗားရှင်းကစပြီး update လုပ်ရင် ပြောင်းသွားတဲ့ အပိုင်းကိုပဲ download လုပ်ပါမယ်။ 130 MB အစား 1 MB တောင် မပြည့်တာ များပါမယ်။ ဘယ်လောက်ရှိလဲ ခလုတ်ပေါ်မှာ ပြပါတယ်။",
+          "ဗားရှင်းသစ် ရှိမရှိ ၆ နာရီတစ်ခါ ကြည့်ပါတယ်။ Update ကို ကိုယ်တိုင် နှိပ်မှပဲ ထည့်ပါတယ်။",
+          "တခြား app မှာ စာရိုက်နေတုန်း ဗားရှင်းသစ် window ပေါ်လာရင် keyboard ကို မယူတော့ပါ။"
+        ]
+      }
+    },
+    {
       "version": "0.1.3",
       "date": "2026-12-29",
       "changes": {
