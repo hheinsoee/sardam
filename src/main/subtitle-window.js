@@ -1,28 +1,7 @@
-/** @import { Settings, SubtitleBridge } from '../shared/types.js' */
+/** @import { Box, Place } from '../core/place.js' */
 import { BrowserWindow, screen } from 'electron'
 import path from 'node:path'
-
-const HEIGHT = 540
-/** Room for the control bar, the same as --edge in subtitles.css. */
-const EDGE = 60
-
-/** @typedef {NonNullable<Settings['place']>} Place */
-/** @typedef {{ x: number, y: number, width: number, height: number }} Box */
-
-/**
- * Keeps the plate on screen. In the upper half of the screen it hangs from its top edge and grows
- * down, otherwise it grows up.
- * @param {Box} plate @param {Box} area @param {number} offsetX The plate's place inside the window.
- * @returns {Place}
- */
-export function placeFor(plate, area, offsetX) {
-  const anchor = plate.y + plate.height / 2 < area.y + area.height / 2 ? 'top' : 'bottom'
-  const right = Math.max(area.x + 8, area.x + area.width - plate.width - 8)
-  const left = Math.max(area.x + 8, Math.min(right, plate.x))
-  const bottom = Math.min(plate.y + plate.height, area.y + area.height - EDGE)
-  const y = anchor === 'top' ? Math.max(plate.y, area.y + EDGE) - EDGE : bottom - HEIGHT + EDGE
-  return { x: Math.round(left - offsetX), y: Math.round(y), anchor }
-}
+import { EDGE, HEIGHT, placeFor, whole } from '../core/place.js'
 
 /** @param {Place} place @param {number} width */
 function isOnScreen(place, width) {
@@ -53,7 +32,7 @@ export class SubtitleWindow {
       width,
       height: HEIGHT,
       show: false,
-      // A panel floats above full-screen apps and does not take the keyboard from the meeting.
+      // A panel floats above full-screen apps and does not take the keyboard from them.
       ...(process.platform === 'darwin' ? { type: 'panel' } : { skipTaskbar: true }),
       frame: false,
       transparent: true,
@@ -91,7 +70,7 @@ export class SubtitleWindow {
   /** @param {number} dx @param {number} dy */
   dragMove(dx, dy) {
     if (!this.dragFrom) return
-    this.window.setPosition(Math.round(this.dragFrom[0] + dx), Math.round(this.dragFrom[1] + dy))
+    this.window.setPosition(whole(this.dragFrom[0] + dx), whole(this.dragFrom[1] + dy))
   }
 
   /** The drag is over: move back on screen if needed. @param {Box} box The plate inside the window. */

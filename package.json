@@ -1,7 +1,7 @@
 {
   "name": "sardam",
   "productName": "SarDam",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Live subtitles, translated into your language, for anything your computer plays. Everything runs on your own computer.",
   "license": "MIT",
   "author": "Hein Soe",
