@@ -29,14 +29,3 @@ export function readLocale(data) {
     languages: /** @type {Record<string, string>} */ (textsIn(data.languages, isLocaleCode)),
   }
 }
-
-/**
- * The language for somebody who has not chosen one: the first language of the system, when we have it.
- * @param {string | undefined} tag Such as my-MM or zh-Hant-TW. @param {Iterable<string>} codes
- */
-export function localeFor(tag, codes) {
-  const have = new Set(codes)
-  const parts = (tag ?? '').split('-')
-  while (parts.length && !have.has(parts.join('-'))) parts.pop()
-  return parts.join('-') || 'en'
-}

@@ -3,7 +3,7 @@ import fs from 'node:fs'
 import os from 'node:os'
 import path from 'node:path'
 import test from 'node:test'
-import { ENGLISH, localeFor, readLocale } from '../src/core/locales.js'
+import { ENGLISH, readLocale } from '../src/core/locales.js'
 import { LocaleStore } from '../src/main/locale-store.js'
 import {
   LANGUAGES,
@@ -45,14 +45,6 @@ test('a language from the internet: gaps and nonsense are shown in English', () 
   for (const code of ['my', 'zh-Hant', 'pt-BR', 'tl', 'fil']) assert.ok(isLocaleCode(code), code)
   for (const code of ['MY', 'zh_TW', 'burmese-language', '../en', '', null, 'constructor'])
     assert.ok(!isLocaleCode(code), String(code))
-})
-
-test('the first language of the system decides the language of the app', () => {
-  const have = ['en', 'my', 'zh-Hant']
-  assert.equal(localeFor('my-MM', have), 'my')
-  assert.equal(localeFor('zh-Hant-TW', have), 'zh-Hant')
-  assert.equal(localeFor('fr-FR', have), 'en')
-  assert.equal(localeFor(undefined, have), 'en')
 })
 
 test('languages on GitHub can be listed, fetched and kept for this version', async () => {

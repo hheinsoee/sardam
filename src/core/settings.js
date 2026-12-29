@@ -3,10 +3,12 @@ import { isLanguage, isLocaleCode, isTarget } from '../shared/languages.js'
 
 export const TEXT_SIZES = [18, 20, 22, 25, 28, 32, 38]
 export const WIDTH = { min: 440, max: 1200 }
+export const THEMES = /** @type {const} */ (['system', 'light', 'dark'])
 
 /** @type {Settings} */
 export const DEFAULTS = {
   uiLanguage: 'en',
+  theme: 'system',
   language: 'en',
   target: 'my',
   speechModel: '',
@@ -36,6 +38,7 @@ export function parseSettings(data, fallback = DEFAULTS) {
     (p.anchor === 'top' || p.anchor === 'bottom')
   return {
     uiLanguage: isLocaleCode(d.uiLanguage) ? d.uiLanguage : fallback.uiLanguage,
+    theme: THEMES.includes(d.theme) ? d.theme : fallback.theme,
     language: isLanguage(d.language) ? d.language : fallback.language,
     target: isTarget(d.target) || d.target === 'none' ? d.target : fallback.target,
     speechModel: typeof d.speechModel === 'string' ? d.speechModel : fallback.speechModel,

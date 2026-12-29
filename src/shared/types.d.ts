@@ -50,6 +50,8 @@ export interface Translator {
 export interface Settings {
   /** The language of the app itself: a standard code (BCP 47) with a file in locales/. */
   uiLanguage: string
+  /** Colours of the main window. The subtitles are always light on dark, to be readable on any video. */
+  theme: 'system' | 'light' | 'dark'
   /** What people speak. */
   language: LanguageCode
   /** What they are translated into. 'none' shows captions in the spoken language. */

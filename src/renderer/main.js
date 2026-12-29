@@ -2,6 +2,7 @@
 /** @import { LanguageCode } from '../shared/languages.js' */
 /** @import { IconName } from './icons.js' */
 /** @import { AppState, CatalogueModel, Line, LocaleChoice, MainBridge, ModelProblem, ModelRole } from '../shared/types.js' */
+import { THEMES } from '../core/settings.js'
 import { clock } from '../core/transcript.js'
 import { isLanguage, isTarget, knows, languageName } from '../shared/languages.js'
 import { $, fillLanguages, inside, isNewLocale, label, make, translatePage } from './dom.js'
@@ -20,6 +21,7 @@ const checkDaily = /** @type {HTMLInputElement} */ ($('check-daily'))
 const updateWindow = /** @type {HTMLDialogElement} */ ($('update'))
 const languagesWindow = /** @type {HTMLDialogElement} */ ($('languages'))
 const appLanguage = /** @type {HTMLSelectElement} */ ($('app-language'))
+const theme = /** @type {HTMLSelectElement} */ ($('theme'))
 
 let state = await bridge.state()
 const VIEWS = /** @type {const} */ (['transcript', 'models', 'settings', 'about'])
@@ -248,6 +250,7 @@ function draw() {
     translatePage(state)
     fillLanguages(language, target, state)
     fillAppLanguages()
+    theme.replaceChildren(...THEMES.map((name) => new Option(t[`${name}Theme`], name)))
     label('source', t.source)
     label('language', t.spokenLanguage)
     label('target', t.translateTo)
@@ -266,6 +269,7 @@ function draw() {
   language.value = settings.language
   target.value = settings.target
   appLanguage.value = settings.uiLanguage
+  theme.value = settings.theme
 
   $('setupTitle').textContent = isMissing ? t.setupTitle : t.modelsTitle
   $('checking').hidden = !models.checking
@@ -424,6 +428,7 @@ $('check-update').onclick = async () => {
   button.disabled = false
   if (answer === 'new') open('update')
 }
+theme.onchange = () => bridge.change({ theme: THEMES[theme.selectedIndex] })
 checkDaily.onchange = () => bridge.change({ checkUpdates: checkDaily.checked })
 $('open-update').onclick = () => open('update')
 for (const name of VIEWS) $(`tab-${name}`).onclick = () => open(name)

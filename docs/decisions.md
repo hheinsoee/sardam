@@ -299,7 +299,9 @@ short when the list grows.
 
 **Start and its three menus** are in the title bar on every page, above the tabs, asked for by the
 owner on 2026-12-29. **Settings** is a page of its own for what people choose once: the language of the
-app, and whether it looks for new versions.
+app, light or dark, and whether it looks for new versions. The subtitles stay light on dark, so they
+can be read on any video. The app starts in English for everybody, also on a computer
+in another language (the owner, 2026-12-29).
 
 **What stays big:** the words in the transcript, and the height of Burmese lines. People who cannot
 hear read them, and Burmese letters touch when lines are close.

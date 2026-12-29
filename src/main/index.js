@@ -5,6 +5,7 @@ import {
   app,
   dialog,
   ipcMain,
+  nativeTheme,
   net,
   session as webSession,
   shell,
@@ -15,7 +16,6 @@ import os from 'node:os'
 import path from 'node:path'
 import contributors from '../../contributors.json' with { type: 'json' }
 import { LINKS, readLinks } from '../core/links.js'
-import { localeFor } from '../core/locales.js'
 import { bestFor, fileNameOf, keepOwned, readList, recommended } from '../core/models.js'
 import { Session } from '../core/session.js'
 import { DEFAULTS, parseSettings } from '../core/settings.js'
@@ -72,16 +72,15 @@ function run() {
     version: app.getVersion(),
     request,
   })
-  const tags = app.getPreferredSystemLanguages()
-  const uiLanguage = localeFor(tags[0], locales.codes)
-  const system = tags.map((tag) => tag.split('-')[0])
+  const system = app.getPreferredSystemLanguages().map((tag) => tag.split('-')[0])
   // Most speech in videos and calls is English, so an English system says nothing about the reader.
   const target = system.filter((code) => code !== 'en').find(isTarget) ?? DEFAULTS.target
 
   const memory = os.totalmem() / 2 ** 30
   const listFile = path.join(app.getPath('userData'), 'model-list.json')
 
-  const settings = loadSettings(settingsFile, { ...DEFAULTS, uiLanguage, target })
+  const settings = loadSettings(settingsFile, { ...DEFAULTS, target })
+  nativeTheme.themeSource = settings.theme
   /** @type {AppState} */
   const state = {
     version: app.getVersion(),
@@ -160,6 +159,7 @@ function run() {
     const isSetup = !state.models.ready.translation && !next.target && chosen !== before.uiLanguage
     if (isSetup && chosen !== 'en' && isTarget(chosen)) settings.target = chosen
     saveSettings(settingsFile, settings)
+    if (settings.theme !== before.theme) nativeTheme.themeSource = settings.theme
     update({ settings, locale: locales.get(chosen), locales: locales.choices })
     if (
       settings.speechModel !== before.speechModel ||
