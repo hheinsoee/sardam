@@ -203,12 +203,13 @@ out to Myanmar.
 
 **Choice:** every 6 hours the app reads `releases.json` from `main`. For a new version it opens a
 window once, with what changed since the version somebody has. That window does not take the keyboard
-and no button in it is selected, because somebody may be typing: in a test, Space pressed "Update".
-Later the notice stays at the top of the main window and in the menu. Nothing is installed until the
-user presses "Update". Then the app
-downloads what changed ([D23](#d23-an-update-downloads-only-what-changed)) or the whole `.dmg`, checks
-its SHA-256, puts the new app in place of the old one and opens it again. If that fails it opens the
-`.dmg`, and the user drags the app.
+and no button in it is selected: in a test, what a person typed elsewhere went to the Update button.
+Later the notice stays at the top of the main window and in the menu.
+
+Nothing is installed until the user presses "Update". Then the app downloads what changed
+([D23](#d23-an-update-downloads-only-what-changed)) or the whole `.dmg`, checks its SHA-256, puts the
+new app in place of the old one and opens it again. If that fails it opens the `.dmg`, and the user
+drags the app.
 
 **Why not `electron-updater`:** on macOS it needs an app signed with an Apple certificate. Ours is
 signed only ad hoc.
