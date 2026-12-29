@@ -207,7 +207,7 @@ export interface SubtitleBridge {
   onEvent(handler: (event: SubtitleEvent) => void): void
 }
 
-export type MainView = 'about' | 'update'
+export type MainView = 'settings' | 'about' | 'update'
 /** What the main window may ask the main process to do. */
 export interface MainBridge {
   state(): Promise<AppState>

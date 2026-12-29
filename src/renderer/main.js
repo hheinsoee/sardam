@@ -22,7 +22,7 @@ const languagesWindow = /** @type {HTMLDialogElement} */ ($('languages'))
 const appLanguage = /** @type {HTMLSelectElement} */ ($('app-language'))
 
 let state = await bridge.state()
-const VIEWS = /** @type {const} */ (['transcript', 'models', 'about'])
+const VIEWS = /** @type {const} */ (['transcript', 'models', 'settings', 'about'])
 /** The open page. The models page opens by itself when a model is missing. @type {typeof VIEWS[number]} */
 let view = 'transcript'
 /** Whether it opened by itself, so that it also closes by itself. */
@@ -248,7 +248,6 @@ function draw() {
     translatePage(state)
     fillLanguages(language, target, state)
     fillAppLanguages()
-    label('app-language', t.appLanguage)
     label('source', t.source)
     label('language', t.spokenLanguage)
     label('target', t.translateTo)
@@ -356,7 +355,8 @@ function applyState(next) {
   const before = state
   state = next
   const isMissing = next.engines === 'waiting for models'
-  if (isMissing !== (before.engines === 'waiting for models') && view !== 'about') {
+  const mayMove = view === 'transcript' || view === 'models'
+  if (mayMove && isMissing !== (before.engines === 'waiting for models')) {
     if (isMissing) isAutomatic = view !== 'models'
     if (isMissing) view = 'models'
     else if (isAutomatic) view = 'transcript'
@@ -454,7 +454,7 @@ navigator.mediaDevices.addEventListener('devicechange', listSources)
 
 drawIcons()
 if (state.engines === 'waiting for models') view = 'models'
-open(location.hash === '#about' ? 'about' : view)
+open(VIEWS.find((name) => location.hash === `#${name}`) ?? view)
 isAutomatic = state.engines === 'waiting for models'
 if (location.hash === '#update') open('update')
 await listSources()

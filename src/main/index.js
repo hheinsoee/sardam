@@ -180,6 +180,8 @@ function run() {
     const items = [
       { label: t.menuAbout, click: () => main.open('about') },
       { type: 'separator' },
+      { label: t.menuSettings, accelerator: 'Command+,', click: () => main.open('settings') },
+      { type: 'separator' },
       { role: 'hide' },
       { role: 'hideOthers' },
       { type: 'separator' },
