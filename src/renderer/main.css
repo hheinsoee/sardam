@@ -75,6 +75,7 @@ nav button {
   border-radius: 0;
   background: none;
   color: var(--dim);
+  font-weight: 500; /* the same for the open tab, or the others move */
   box-shadow: inset 0 -2px transparent;
 }
 nav button:hover {
@@ -83,11 +84,11 @@ nav button:hover {
 }
 nav button[aria-selected='true'] {
   color: var(--text);
-  font-weight: 600;
   box-shadow: inset 0 -2px var(--gold);
 }
 nav button:focus-visible {
-  outline-offset: -4px;
+  border-radius: 8px;
+  outline-offset: -6px;
 }
 footer {
   padding: 3px 12px;
