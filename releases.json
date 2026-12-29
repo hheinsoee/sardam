@@ -9,6 +9,12 @@
           "Small bars beside the subtitles move with the sound, so you see at once that SarDam hears it."
         ],
         "my": ["စာတန်းထိုးဘေးက တန်းလေးတွေက အသံအတိုင်း လှုပ်လို့ SarDam က အသံကို ကြားနေတာ ချက်ချင်း မြင်ရပါတယ်။"]
+      },
+      "files": {
+        "darwin-arm64": {
+          "size": 130601676,
+          "sha256": "e9e125ec46ff2237bea1e01d7d636d4c1417b425169b1222f736f25d465c8b62"
+        }
       }
     },
     {
