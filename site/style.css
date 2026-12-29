@@ -125,6 +125,22 @@ h1:lang(my) {
   font-size: 0.95rem;
   color: #4c3d10;
 }
+.words .promise {
+  display: flex;
+  gap: 10px;
+  margin-top: 16px;
+  font-weight: 600;
+}
+.promise svg {
+  flex: none;
+  width: 24px;
+  height: 1lh;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
 .go {
   display: inline-block;
   margin-top: 26px;
@@ -255,6 +271,7 @@ section {
 }
 /* Burmese has no spaces between words, so browsers may cut a word in two. */
 .keep {
+  line-height: inherit;
   white-space: nowrap;
 }
 
