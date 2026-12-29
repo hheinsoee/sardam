@@ -104,7 +104,7 @@ header a:hover {
   padding: 16px 0 40px;
 }
 h1 {
-  font-size: clamp(2.7rem, 6.4vw, 6rem);
+  font-size: clamp(min(2.7rem, 11.8vw), 6.4vw, 6rem);
   font-weight: 800;
   line-height: 1;
   letter-spacing: -0.035em;
@@ -116,6 +116,19 @@ h1:lang(my) {
   line-height: 1.6;
   letter-spacing: 0;
 }
+/* Ink and gold change places, like the subtitles themselves. */
+h1 mark {
+  display: inline-block;
+  padding: 0.08em 0.2em 0.12em;
+  border-radius: 0.14em;
+  background: var(--ink);
+  color: var(--gold);
+  line-height: 1;
+}
+h1:lang(my) mark {
+  padding: 0 0.2em 0.08em;
+  line-height: 1.4;
+}
 .words p {
   max-width: 34em;
   margin-top: 22px;
@@ -124,6 +137,22 @@ h1:lang(my) {
 .words .small {
   font-size: 0.95rem;
   color: #4c3d10;
+}
+.words .promise {
+  display: flex;
+  gap: 10px;
+  margin-top: 16px;
+  font-weight: 600;
+}
+.promise svg {
+  flex: none;
+  width: 24px;
+  height: 1lh;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
 }
 .go {
   display: inline-block;
@@ -139,6 +168,11 @@ h1:lang(my) {
 }
 .go:hover {
   background: #3a3114;
+}
+.go small {
+  font-size: 0.8em;
+  font-weight: 400;
+  opacity: 0.8;
 }
 .pot {
   align-self: end;
@@ -250,6 +284,7 @@ section {
 }
 /* Burmese has no spaces between words, so browsers may cut a word in two. */
 .keep {
+  line-height: inherit;
   white-space: nowrap;
 }
 
@@ -382,7 +417,7 @@ footer p + p {
 }
 @media (max-width: 799px) {
   .stage {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
     grid-template-rows: auto auto auto auto;
     min-height: 0;
   }

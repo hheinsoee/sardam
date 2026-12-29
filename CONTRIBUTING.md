@@ -12,18 +12,17 @@ sound, are in [AGENTS.md](AGENTS.md).
 
 ## Send your change
 
-1. Fork the repository on GitHub. Untick **Copy the `main` branch only**, because you need `dev`.
-2. Make a new branch from `dev`:
+1. Fork the repository on GitHub.
+2. Make a new branch from `dev`, which is the default branch:
 
    ```sh
    git clone https://github.com/YOUR-NAME/sardam.git
    cd sardam
-   git switch dev
    git switch -c my-change
    ```
 
 3. Make your change, run `pnpm check`, then commit and push your branch.
-4. Open a pull request **to `dev`**, not to `main`. [@hheinsoee](https://github.com/hheinsoee) reads
+4. Open a pull request to `dev`. GitHub suggests it by itself. [@hheinsoee](https://github.com/hheinsoee) reads
    and merges it.
 
 `main` is what people use: installed apps read the list of models, the languages and the web addresses

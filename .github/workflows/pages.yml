@@ -2,7 +2,7 @@ name: Landing page
 on:
   push:
     branches: [main]
-    paths: [site/**, settings.json, scripts/site.mjs, .github/workflows/pages.yml]
+    paths: [site/**, settings.json, releases.json, scripts/site.mjs, .github/workflows/pages.yml]
   workflow_dispatch:
 permissions:
   contents: read

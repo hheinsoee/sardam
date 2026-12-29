@@ -119,8 +119,8 @@ The app tells everybody about a version as soon as its entry in `releases.json` 
 3. `pnpm check`, `pnpm pack:installer`, then `pnpm release > notes.md`.
 4. Tag it `v1.2.3`, push the tag, and make the GitHub release with `dist/SarDam-mac-arm64.dmg` and
    `notes.md`. Never rename the installer: the app and the landing page link to that name.
-5. Commit and push `releases.json`, and merge `main` back into `dev`. Then update an older copy of the
-   app with its own button.
+5. Commit and push `releases.json`, and merge `main` back into `dev`. GitHub keeps the old file for up
+   to five minutes. After that, update an older copy of the app with its own button.
 
 ## Where things are
 
