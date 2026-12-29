@@ -189,5 +189,5 @@ against 0.09 s and 0.6 GB for VoxNexus-MT, which stays the first choice.
 
 ## D16. Donations
 
-**Choice:** the Donate buttons open <https://www.heinsoe.com/support>. GitHub Sponsors cannot pay
+**Choice:** the support buttons open <https://www.heinsoe.com/support>. GitHub Sponsors cannot pay
 out to Myanmar.

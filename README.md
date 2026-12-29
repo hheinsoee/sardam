@@ -79,7 +79,7 @@ macOS asks once for permission to record the computer's sound.
 
 ## Support the project
 
-SarDam is free. If it helps you, you can [donate](https://www.heinsoe.com/support).
+SarDam is free. If it helps you, you can [support it](https://www.heinsoe.com/support).
 
 ## Licences
 

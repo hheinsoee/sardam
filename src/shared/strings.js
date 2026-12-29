@@ -59,7 +59,7 @@ const en = {
     'Free and open source. Speech and translation run on your own computer, so nobody else hears what you listen to.',
   repository: 'Source code on GitHub',
   website: 'Website',
-  donate: 'Donate',
+  donate: 'Support SarDam',
   donateText: 'The app is free. A donation helps pay for the work on it.',
   licences: 'Licences',
   licenceApp: 'This app: MIT',
