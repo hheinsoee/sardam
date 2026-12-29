@@ -163,6 +163,8 @@ export interface AppState {
   /** The languages of the app that are on this computer. */
   locales: LocaleChoice[]
   contributors: Contributor[]
+  /** The web pages behind the buttons, by name. */
+  links: Links
   /** null when this is the newest version, or nobody has looked yet. */
   update: Update | null
   models: ModelState

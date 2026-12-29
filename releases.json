@@ -8,7 +8,7 @@
         "en": [
           "A clearer main window: Transcript, Models and About are at the top, and every button has an icon.",
           "SarDam tells you about a new version, shows what changed, and updates itself.",
-          "A button gets the newest list of models, without waiting for a new version.",
+          "A button gets the newest list of models, without waiting for a new version. Each model shows its web page.",
           "Choose a language, and the models that are recommended for it come first.",
           "The app itself can be translated. More languages come from GitHub.",
           "About shows the people who help, with their pictures."
@@ -16,7 +16,7 @@
         "my": [
           "Main window ကို နားလည်ရလွယ်အောင် ပြန်ပြင်ထားပါတယ်။ မှတ်တမ်း၊ Model များ၊ App အကြောင်း တို့ကို အပေါ်မှာ ထားပြီး ခလုတ်တိုင်းမှာ icon ပါပါတယ်။",
           "ဗားရှင်းသစ်ထွက်ရင် အသိပေးပြီး ဘာတွေပြောင်းလဲ ပြပါတယ်။ App က ကိုယ်တိုင် update လုပ်ပေးပါတယ်။",
-          "ဗားရှင်းသစ်ကို မစောင့်ဘဲ model စာရင်းအသစ်ကို ခလုတ်နှိပ်ပြီး ယူနိုင်ပါပြီ။",
+          "ဗားရှင်းသစ်ကို မစောင့်ဘဲ model စာရင်းအသစ်ကို ခလုတ်နှိပ်ပြီး ယူနိုင်ပါပြီ။ Model တစ်ခုစီရဲ့ စာမျက်နှာလိပ်စာကိုလည်း ပြထားပါတယ်။",
           "ဘာသာစကား ရွေးလိုက်ရင် အဲဒီဘာသာစကားအတွက် အကြံပြုထားတဲ့ model က ထိပ်ဆုံးမှာ ပေါ်ပါတယ်။",
           "App ကို တခြားဘာသာစကားတွေနဲ့ သုံးနိုင်ဖို့ ပြင်ထားပါတယ်။ ဘာသာစကားအသစ်တွေကို GitHub က ယူနိုင်ပါတယ်။",
           "App အကြောင်း မှာ ပါဝင်ကူညီသူတွေကို ပုံနဲ့တကွ ပြထားပါတယ်။"

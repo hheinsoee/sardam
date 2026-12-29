@@ -439,6 +439,26 @@ h3 {
 .facts {
   font-size: 13px;
 }
+.address {
+  display: block;
+  max-width: 100%;
+  height: auto;
+  padding: 2px 0;
+  overflow: hidden;
+  border: 0;
+  background: none;
+  color: var(--dim);
+  font-size: 13px;
+  text-align: start;
+  text-decoration: underline;
+  text-decoration-color: var(--rule);
+  text-overflow: ellipsis;
+  text-underline-offset: 3px;
+}
+.address:hover {
+  background: none;
+  color: var(--text);
+}
 .failed .facts {
   color: var(--bad);
 }

@@ -84,6 +84,7 @@ function run() {
     locale: locales.get(settings.uiLanguage),
     locales: locales.choices,
     contributors: contributors.people,
+    links: LINKS,
     update: null,
     models: {
       catalogue: loadList(listFile),
@@ -467,11 +468,10 @@ function run() {
     onChange: (next) => update({ update: next }),
   })
 
-  let links = LINKS
   /** Looks for a new version of the app, and for addresses that changed in settings.json. */
   async function askGitHub() {
     const settings = fetchJson(onMain('settings.json'), request).then(
-      (data) => void (links = readLinks(data)),
+      (data) => update({ links: readLinks(data) }),
       (error) => console.error('settings:', error),
     )
     const [answer] = await Promise.all([updates.check(), settings])
@@ -608,7 +608,7 @@ function run() {
     change,
     toggleListening: toggle,
     openModelsFolder: () => shell.openPath(store.folder),
-    openLink: (name) => open(links, name),
+    openLink: (name) => open(state.links, name),
     openModelPage: (id) =>
       open(Object.fromEntries(state.models.catalogue.map((m) => [m.id, m.page])), id),
     openContributor: (name) =>

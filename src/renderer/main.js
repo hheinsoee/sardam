@@ -65,6 +65,8 @@ async function listSources() {
 /** @param {number} bytes */
 const size = (bytes) =>
   bytes < 1e9 ? `${Math.round(bytes / 1e6)} MB` : `${(bytes / 1e9).toFixed(1)} GB`
+/** A web address as people write it. @param {string} url */
+const short = (url) => url.replace(/^https:\/\/(www\.)?/, '').replace(/\/$/, '')
 /** @param {string} id */
 const isRunning = (id) => {
   const download = state.models.downloads[id]
@@ -95,7 +97,7 @@ function drawModels(role) {
     const bar = /** @type {HTMLProgressElement} */ (inside(row, 'progress'))
     bar.hidden = show.progress === undefined
     bar.value = show.progress ?? 0
-    const button = /** @type {HTMLButtonElement} */ (inside(row, 'button'))
+    const button = /** @type {HTMLButtonElement} */ (inside(row, '.action'))
     button.hidden = !action
     if (action) face(button, ...action)
     button.onclick = onclick ?? null
@@ -103,7 +105,7 @@ function drawModels(role) {
   const use = (/** @type {string} */ file) => () =>
     bridge.change(role === 'speech' ? { speechModel: file } : { translationModel: file })
 
-  for (const [index, { id, url, name, about, licence, ...model }] of listed.entries()) {
+  for (const [index, { id, url, page, name, about, licence, ...model }] of listed.entries()) {
     const languages = (model.recommend_lang ?? [])
       .filter((code) => isLanguage(code) || isTarget(code))
       .map((code) => languageName(code, state))
@@ -115,6 +117,10 @@ function drawModels(role) {
     const goodFor = inside(list.children[index], '.good-for')
     goodFor.hidden = !languages.length
     goodFor.textContent = `${t.goodFor} ${languages.join(', ')}`
+    const address = inside(list.children[index], '.address')
+    address.hidden = false
+    address.textContent = short(page)
+    address.onclick = () => bridge.openModelPage(id)
     const file = installed.find((m) => m.id === id)?.file
     const download = downloads[id]
     // It helps people who have nothing yet. Later it would only raise doubts about their choice.
@@ -139,6 +145,7 @@ function drawModels(role) {
     const isUsed = ready[role]?.file === file
     inside(list.children[at], '.tag').hidden = true
     inside(list.children[at], '.good-for').hidden = true
+    inside(list.children[at], '.address').hidden = true
     const show = { name, about: t.own, facts: `${size(bytes)} · ${file}` }
     if (isUsed) fill(at, { ...show, mark: t.inUse }, null)
     else fill(at, show, ['check', t.use], use(file))
@@ -158,9 +165,10 @@ function modelRow() {
     make('p', 'about'),
     make('p', 'good-for'),
     make('p', 'facts'),
+    make('button', 'address'),
     make('progress'),
   )
-  row.append(words, make('span', 'mark'), make('button'))
+  row.append(words, make('span', 'mark'), make('button', 'action'))
   return row
 }
 
@@ -213,6 +221,7 @@ function draw() {
     fillLanguages(language, target, state)
     fillAppLanguages()
     label('app-language', t.appLanguage)
+    for (const id of ['list-news', 'update-news']) $(id).textContent = '' // in the old language
   }
   for (const name of VIEWS) {
     $(`page-${name}`).hidden = name !== view
@@ -235,6 +244,7 @@ function draw() {
   const bytes = models.catalogue.reduce((sum, m) => sum + (waiting.includes(m.id) ? m.size : 0), 0)
   $('get').hidden = !waiting.length || models.checking
   face($('get'), 'download', `${t.downloadNeeded} (${size(bytes)})`)
+  $('list-address').textContent = short(state.links.models)
   drawModels('speech')
   drawModels('translation')
   for (const [role, code] of /** @type {const} */ ([
