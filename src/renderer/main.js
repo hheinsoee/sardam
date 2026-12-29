@@ -58,13 +58,19 @@ function showCount() {
 async function listSources() {
   const t = text()
   const { source: chosen, microphoneId } = state.settings
-  const devices = (await navigator.mediaDevices.enumerateDevices()).filter(
-    (d) => d.kind === 'audioinput' && d.deviceId && d.deviceId !== 'default' && d.label,
+  const show = (/** @type {MediaDeviceInfo[]} */ devices) => {
+    source.replaceChildren(new Option(t.sourceSystem, 'system'), new Option(t.sourceMicrophone, ''))
+    for (const { label, deviceId } of devices) source.append(new Option(label, deviceId))
+    source.value = chosen === 'system' ? 'system' : microphoneId
+    if (source.selectedIndex < 0) source.value = '' // that microphone is not connected
+  }
+  if (!source.length) show([]) // the names can take seconds, and an empty menu looks broken
+  const devices = await navigator.mediaDevices.enumerateDevices()
+  show(
+    devices.filter(
+      (d) => d.kind === 'audioinput' && d.deviceId && d.deviceId !== 'default' && d.label,
+    ),
   )
-  source.replaceChildren(new Option(t.sourceSystem, 'system'), new Option(t.sourceMicrophone, ''))
-  for (const { label, deviceId } of devices) source.append(new Option(label, deviceId))
-  source.value = chosen === 'system' ? 'system' : microphoneId
-  if (source.selectedIndex < 0) source.value = '' // that microphone is not connected
 }
 
 /** @param {number} bytes */
