@@ -28,7 +28,8 @@ same change as the code.
 - No analytics or crash reporting.
 - The app may contact the internet only to download what the user asked for (a model, the newest
   `models.json`, a language of the app, an update), to open a web page the user clicked, and to read
-  `releases.json` and `settings.json` once a day. The user can turn the daily check off. No request says anything about the user.
+  `releases.json` and `settings.json` every 6 hours. The user can turn that check off, and no
+  update installs itself. No request says anything about the user.
 
 **Security**
 - Renderer windows keep `contextIsolation: true`, `sandbox: true` and
@@ -91,7 +92,7 @@ same change as the code.
 | `pnpm pack:dir` | Build an unpacked app for testing, in `dist/` |
 | `pnpm avatars` | Get the pictures of the people in `contributors.json` |
 | `pnpm pack:installer` | Build the `.dmg` or the Windows installer, in `dist/` |
-| `pnpm release` | Put the installer's SHA-256 into `releases.json` and print the release text |
+| `pnpm release` | Make the small update file, put sizes and SHA-256 into `releases.json`, print the release text |
 
 On macOS, test computer sound with `pnpm pack:dir`, not `pnpm dev`. macOS gives
 the audio permission to the program that started the app, so under `pnpm dev` it
@@ -116,9 +117,12 @@ The app tells everybody about a version as soon as its entry in `releases.json` 
    `releases.json`, in English and Burmese, for people who do not program. Check that everybody who
    helped is in `contributors.json`, and run `pnpm avatars` for their pictures.
 2. The owner merges it, and then `dev` into `main`. The next steps are on `main`.
-3. `pnpm check`, `pnpm pack:installer`, then `pnpm release > notes.md`.
-4. Tag it `v1.2.3`, push the tag, and make the GitHub release with `dist/SarDam-mac-arm64.dmg` and
-   `notes.md`. Never rename the installer: the app and the landing page link to that name.
+3. `pnpm check`, `pnpm pack:installer`, then `node scripts/release.mjs > notes.md`. The script also
+   makes the small file for people who have the version before, such as
+   `dist/SarDam-mac-arm64-from-0.1.3.tgz`, and tries it ([D23](docs/decisions.md)).
+4. Tag it `v1.2.3`, push the tag, and make the GitHub release with `dist/SarDam-mac-arm64.dmg`, the
+   small file of step 3 and `notes.md`. Never rename them: the app and the landing page link to those
+   names.
 5. Commit and push `releases.json`, and merge `main` back into `dev`. GitHub keeps the old file for up
    to five minutes. After that, update an older copy of the app with its own button.
 

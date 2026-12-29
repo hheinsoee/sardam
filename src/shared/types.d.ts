@@ -66,7 +66,7 @@ export interface Settings {
   width: number
   showOriginal: boolean
   place: { x: number; y: number; anchor: 'top' | 'bottom' } | null
-  /** Look for a new version once a day. */
+  /** Look for a new version every 6 hours. */
   checkUpdates: boolean
   /** The newest version this person was told about, so the window opens for it only once. */
   announced: string
@@ -79,7 +79,13 @@ export interface Release {
   /** English is shown where a translation is missing. */
   changes: { en: string[] } & Partial<Record<string, string[]>>
   /** By kind of computer, such as 'darwin-arm64'. Missing until the installers are online. */
-  files?: Record<string, { size: number; sha256: string }>
+  files?: Record<string, { size: number; sha256: string; patch?: Patch }>
+}
+/** Only what changed since version `from`, for the Update button. */
+export interface Patch {
+  from: string
+  size: number
+  sha256: string
 }
 /** A new version of the app. */
 export interface Update {
@@ -87,6 +93,7 @@ export interface Update {
   releases: Release[]
   step: 'new' | 'downloading' | 'ready' | 'installing'
   received: number
+  /** What has to be downloaded: the changes, or the whole installer. */
   size: number
   problem: Download['problem']
 }

@@ -12,10 +12,16 @@ export class MainWindow {
     this.window = null
   }
 
-  /** @param {MainView} [view] */
-  open(view) {
+  /**
+   * @param {MainView} [view]
+   * @param {{ quietly?: boolean }} [options] quietly: nobody asked for it, so it must not take the
+   *   keyboard from the app somebody is typing in.
+   */
+  open(view, { quietly = false } = {}) {
+    const show = (/** @type {BrowserWindow} */ window) =>
+      quietly ? window.showInactive() : window.show()
     if (this.window) {
-      this.window.show()
+      show(this.window)
       if (view) this.window.webContents.send('event', { type: 'open', view })
       return
     }
@@ -38,7 +44,7 @@ export class MainWindow {
     this.window = window
     window.on('focus', this.onFocus)
     window.on('closed', () => (this.window = null))
-    window.once('ready-to-show', () => window.show())
+    window.once('ready-to-show', () => show(window))
     window.loadURL(`${ORIGIN}/renderer/main.html${view ? `#${view}` : ''}`)
   }
 }

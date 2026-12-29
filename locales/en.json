@@ -74,7 +74,7 @@
     "newVersion": "New version",
     "youHave": "You are using version",
     "checkUpdate": "Check now",
-    "checkDaily": "Look for a new version on GitHub once a day",
+    "autoCheck": "Look for a new version on GitHub every 6 hours",
     "allVersions": "What changed in each version",
     "isNewest": "You have the newest version.",
     "update": "Update",

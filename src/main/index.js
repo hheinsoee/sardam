@@ -40,7 +40,7 @@ import { loadSettings, saveSettings } from './settings-file.js'
 import { SubtitleWindow } from './subtitle-window.js'
 import { Updates } from './updates.js'
 
-const DAY = 24 * 60 * 60 * 1000
+const MINUTE = 60 * 1000
 /** Longer than any segment: 14 s of 16 kHz sound is 448 kB. */
 const MAX_SOUND = 1_000_000
 const PRIVACY =
@@ -480,13 +480,17 @@ function run() {
 
   // ---- New versions of the app
 
+  const canReplaceItself = app.isPackaged && process.platform === 'darwin'
+  const bundle = path.resolve(process.execPath, '../../..') // SarDam.app
   const updates = new Updates({
     version: state.version,
     folder: path.join(app.getPath('userData'), 'update'),
+    app: canReplaceItself ? bundle : null,
     request,
     onChange: (next) => update({ update: next }),
   })
 
+  let checkedAt = 0
   /** Looks for a new version of the app, and for addresses that changed in settings.json. */
   async function askGitHub() {
     const settings = fetchJson(onMain('settings.json'), request).then(
@@ -494,29 +498,36 @@ function run() {
       (error) => console.error('settings:', error),
     )
     const [answer] = await Promise.all([updates.check(), settings])
+    if (answer !== 'no connection') checkedAt = Date.now()
     return answer
   }
 
-  async function checkDaily() {
+  /**
+   * Called often, and asks only every 6 hours. One long timer would stand still while the computer
+   * sleeps, and without a connection it would wait another 6 hours.
+   */
+  async function checkInBackground() {
     if (!state.settings.checkUpdates) return
-    await askGitHub()
+    if (Date.now() - checkedAt >= 6 * 60 * MINUTE) await askGitHub()
     const version = state.update?.releases[0].version
     // Opens a window only once for each version, and never while somebody reads subtitles.
     if (!version || version === state.settings.announced || state.listening) return
     change({ announced: version })
-    main.open('update')
+    main.open('update', { quietly: true })
   }
 
   async function installUpdate() {
     if (updates.current?.step !== 'ready' || !(await mayClose())) return
     updates.installing()
     if (state.listening) runInSubtitles('turnOff')
-    const bundle = path.resolve(process.execPath, '../../..') // SarDam.app
     try {
-      if (!app.isPackaged) throw new Error('only the packaged app can replace itself')
+      if (!canReplaceItself) throw new Error('only the packaged app can replace itself')
       reopenAfterQuit(bundle, await replaceApp(updates.file, bundle))
+      await updates.clear().catch((error) => console.error('update files:', error))
     } catch (error) {
       console.error('replace:', error)
+      // Without the installer the user could not do the last step by hand.
+      if (updates.useInstaller()) return void updates.download()
       await dialog.showMessageBox({ message: text().replaceTitle, detail: text().replaceText })
       await shell.openPath(updates.file)
     }
@@ -602,7 +613,12 @@ function run() {
       change({ uiLanguage: code })
       return true
     },
-    checkUpdate: askGitHub,
+    checkUpdate: async () => {
+      const answer = await askGitHub()
+      // The page shows it now, so the window does not have to open for it again.
+      if (state.update) change({ announced: state.update.releases[0].version })
+      return answer
+    },
     async chooseModel() {
       const { filePaths } = await dialog.showOpenDialog({
         properties: ['openFile'],
@@ -657,8 +673,8 @@ function run() {
   app.on('window-all-closed', () => {}) // the menu bar icon keeps the app running
 
   if (app.isPackaged) {
-    setTimeout(checkDaily, 5000)
-    setInterval(checkDaily, DAY)
+    setTimeout(checkInBackground, 5000)
+    setInterval(checkInBackground, 15 * MINUTE)
   }
 
   let closing = false

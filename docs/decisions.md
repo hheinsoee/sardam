@@ -201,11 +201,14 @@ out to Myanmar.
 
 ## D17. The app updates itself without Electron's updater
 
-**Choice:** once a day the app reads `releases.json` from `main`. For a new version it opens a
-window once, with what changed since the version somebody has. Later the notice stays at the top of
-the main window and in the menu. After "Update" the app downloads the `.dmg`, checks its SHA-256,
-puts the new app in place of the old one and opens it again. If that fails it opens the `.dmg`, and
-the user drags the app.
+**Choice:** every 6 hours the app reads `releases.json` from `main`. For a new version it opens a
+window once, with what changed since the version somebody has. That window does not take the keyboard
+and no button in it is selected, because somebody may be typing: in a test, Space pressed "Update".
+Later the notice stays at the top of the main window and in the menu. Nothing is installed until the
+user presses "Update". Then the app
+downloads what changed ([D23](#d23-an-update-downloads-only-what-changed)) or the whole `.dmg`, checks
+its SHA-256, puts the new app in place of the old one and opens it again. If that fails it opens the
+`.dmg`, and the user drags the app.
 
 **Why not `electron-updater`:** on macOS it needs an app signed with an Apple certificate. Ours is
 signed only ad hoc.
@@ -215,7 +218,7 @@ limit, and the update appears only when the installer is really online.
 
 **Cost:** whoever can push to `main` and publish a release can reach every user. Protect that GitHub
 account with two-factor authentication. GitHub sees the address of each computer that asks, so the
-daily check can be turned off under About.
+check can be turned off in Settings.
 
 Tried on 2026-12-29 with two packaged copies in Applications: 0.1.1 became 0.1.2 and opened again.
 
@@ -242,7 +245,7 @@ During the first setup, choosing the app in Thai also sets the translation to Th
 
 **Choice:** `settings.json` in the root of the repository holds the address behind every button that
 opens a web page, such as "Support SarDam". A copy is part of the app. The app reads the newest one
-from `main` together with the daily check for a new version, and with "Check now". Asked for by the
+from `main` together with the check for a new version, and with "Check now". Asked for by the
 owner on 2026-12-29.
 
 **How:** only names the app already knows and `https://` addresses count, anything else keeps the
@@ -326,3 +329,28 @@ merges, into `dev` and from `dev` into `main`. Releases are made by hand. Asked 
 **Why:** installed apps read models, languages, web addresses and versions from `main`, so everything
 on `main` reaches people at once. On `dev` it can be tried first. The steps are in
 [AGENTS.md](../AGENTS.md) and [CONTRIBUTING.md](../CONTRIBUTING.md).
+
+## D23. An update downloads only what changed
+
+**Choice:** beside the installer, each release has one small file with the files that changed since
+the version before, such as `SarDam-mac-arm64-from-0.1.3.tgz`. `releases.json` has its size and
+SHA-256 under `patch`. The app copies itself, puts the changed files into the copy, checks the
+signature, and then replaces itself as in D17. Somebody who missed versions gets one small file for
+each of them. Asked for by the owner on 2026-12-29.
+
+**Why:** the installer is 130 MB, and almost all of it is Electron and the engines. From 0.1.2 to 0.1.3
+only 0.5 MB changed. Many of our users pay for each megabyte.
+
+**Why this is safe:** the signature covers every file of the app, and each small file brings the
+signature of its version. An app with even one other file does not pass, so the result is exactly the
+released app or nothing. `scripts/release.mjs` also compares the two before a release.
+
+**When it takes the whole installer:** a small file is missing or damaged, the app on this computer is
+not exactly the released one, the app cannot replace itself, or the small files together are more than
+half of the installer. A release that removes a file from the app, or brings a new Electron, has no
+small file.
+
+**Not chosen:** differences inside files (bsdiff). They would save a few hundred kilobytes and need a
+tool in the app. **Windows** has no updates in the app yet. This part is only for macOS.
+
+Versions up to 0.1.3 do not know small files, so their next update is a whole installer.

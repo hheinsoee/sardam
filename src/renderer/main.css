@@ -539,6 +539,9 @@ dialog {
 dialog::backdrop {
   background: #0008;
 }
+#update-title {
+  outline: none;
+}
 dialog p {
   margin: 0;
   color: var(--dim);
