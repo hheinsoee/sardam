@@ -29,7 +29,9 @@ Neither should have to send what they listen to to a cloud service.
 | R12 | Start and stop from the menu bar | One click on the menu bar button (macOS) or the tray icon (Windows) shows the subtitles and starts, one more click stops and hides them |
 | R13 | Show captions without a translation | "No translation" works, and needs no translation model |
 | R14 | Use another translation model | Any translation or chat model in one GGUF file can be added and chosen |
-| R15 | Let people add models to the list | One entry in `models.json`, without code |
+| R15 | Let people add models to the list | One entry in `models.json`, without code. A button gets the newest list |
+| R16 | Tell people about a new version | The app shows what changed and updates itself with one button. The daily check can be turned off |
+| R17 | Show who helped | About lists the people in `contributors.json` |
 
 ### Speed
 

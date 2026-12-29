@@ -12,6 +12,7 @@
       "memory": 0.8,
       "url": "https://huggingface.co/ggerganov/whisper.cpp/resolve/main/ggml-large-v3-turbo-q5_0.bin",
       "page": "https://huggingface.co/ggerganov/whisper.cpp",
+      "recommend_lang": ["en", "ja"],
       "about": {
         "en": "Accurate, and fast on a Mac with an Apple chip.",
         "my": "တိကျပြီး Apple chip ပါတဲ့ Mac မှာ မြန်ပါတယ်။"
@@ -43,6 +44,7 @@
       "sha256": "8e5bb02399d158d5d4ddf0f9a705115b60d8c2af4f301de43d2bcea7e2b9cd97",
       "memory": 0.6,
       "page": "https://huggingface.co/voxnexusai/VoxNexus-MT-0.6B-GGUF",
+      "recommend_lang": ["my"],
       "about": {
         "en": "Small and very fast. This one model covers every language in the menu. You sign in on its page and accept the licence, download the file, then add it below. Personal use is free. Work and business use needs a free registration, or a paid licence above USD 1,000,000 yearly revenue.",
         "my": "သေးပြီး အရမ်းမြန်ပါတယ်။ စာရင်းထဲက ဘာသာစကား အားလုံးကို ဒီတစ်ခုတည်းနဲ့ ပြန်နိုင်ပါတယ်။ သူ့စာမျက်နှာမှာ အကောင့်ဝင်ပြီး licence ကို လက်ခံပါ၊ ဖိုင်ကို download လုပ်ပြီး အောက်မှာ ထည့်ပါ။ ကိုယ်ပိုင်သုံးရင် အခမဲ့ပါ။ အလုပ်နဲ့ စီးပွားရေးအတွက်ဆိုရင် အခမဲ့ မှတ်ပုံတင်ရပြီး၊ တစ်နှစ်ဝင်ငွေ ဒေါ်လာ ၁ သန်းကျော်ရင် အခပေး licence လိုပါတယ်။"
@@ -60,6 +62,7 @@
       "url": "https://huggingface.co/tencent/Hy-MT3-1.8B-GGUF/resolve/main/Hy-MT3-1.8B-Q4_K_M.gguf",
       "page": "https://huggingface.co/tencent/Hy-MT3-1.8B-GGUF",
       "prompt": "Translate the following text into {target}. Note that you should only output the translated result without any additional explanation:\n\n{text}",
+      "recommend_lang": ["my"],
       "about": {
         "en": "Needs no account. Slower than VoxNexus-MT: about 1.3 seconds a sentence on an Apple M4. Made by Tencent, and free for work and business too.",
         "my": "အကောင့်မလိုပါ။ VoxNexus-MT ထက် နှေးပြီး Apple M4 မှာ စာကြောင်းတစ်ကြောင်း ၁.၃ စက္ကန့်လောက် ကြာပါတယ်။ Tencent က လုပ်ထားတာဖြစ်ပြီး အလုပ်နဲ့ စီးပွားရေးမှာလည်း အခမဲ့ သုံးနိုင်ပါတယ်။"

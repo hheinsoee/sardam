@@ -177,8 +177,15 @@ its own. Models on the list are recognised by SHA-256. For other files the GGUF 
 they can translate, and the app marks them as untested.
 
 **Why a file in the repository:** adding a model needs no code, a test checks each entry, and a
-person reviews it. The app does not fetch the list from the internet, so it stays private and works
-offline. The cost is that new models arrive with the next version.
+person reviews it. The list is part of the app, so it works offline. "Get the newest list" fetches
+`models.json` from `main`, only when somebody presses it (asked for by the owner on 2026-12-29).
+Every entry is checked, and a model somebody already has never disappears from their list.
+
+**Languages:** `recommend_lang` holds the languages a model was tried with and is good at. The app
+shows them, and offers such a model first to somebody who chose that language.
+
+**Not a live search of Hugging Face:** it has thousands of GGUF files, and nothing there says
+whether one can write Burmese. "Find more models" opens the search page for people who want it.
 
 **Hy-MT3 1.8B** is on the list because it can be downloaded without an account. On the 30 test
 sentences its Burmese was usable, judged by the coding agent. It wrote "this morning" for 明日
@@ -191,3 +198,23 @@ against 0.09 s and 0.6 GB for VoxNexus-MT, which stays the first choice.
 
 **Choice:** the support buttons open <https://www.heinsoe.com/support>. GitHub Sponsors cannot pay
 out to Myanmar.
+
+## D17. The app updates itself without Electron's updater
+
+**Choice:** once a day the app reads `releases.json` from `main`. For a new version it opens a
+window once, with what changed since the version somebody has. Later the notice stays at the top of
+the main window and in the menu. After "Update" the app downloads the `.dmg`, checks its SHA-256,
+puts the new app in place of the old one and opens it again. If that fails it opens the `.dmg`, and
+the user drags the app.
+
+**Why not `electron-updater`:** on macOS it needs an app signed with an Apple certificate. Ours is
+signed only ad hoc.
+
+**Why `releases.json`, not the GitHub API:** the texts are in both languages, there is no request
+limit, and the update appears only when the installer is really online.
+
+**Cost:** whoever can push to `main` and publish a release can reach every user. Protect that GitHub
+account with two-factor authentication. GitHub sees the address of each computer that asks, so the
+daily check can be turned off under About.
+
+Tried on 2026-12-29 with two packaged copies in Applications: 0.1.1 became 0.1.2 and opened again.

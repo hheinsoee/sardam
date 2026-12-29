@@ -1,3 +1,4 @@
+/** @import { MainView } from '../shared/types.js' */
 import { BrowserWindow } from 'electron'
 import path from 'node:path'
 import { ORIGIN } from './pages.js'
@@ -11,11 +12,11 @@ export class MainWindow {
     this.window = null
   }
 
-  /** @param {{ about?: boolean }} [options] */
-  open({ about = false } = {}) {
+  /** @param {MainView} [view] */
+  open(view) {
     if (this.window) {
       this.window.show()
-      if (about) this.window.webContents.send('event', { type: 'about' })
+      if (view) this.window.webContents.send('event', { type: 'open', view })
       return
     }
     const window = new BrowserWindow({
@@ -37,6 +38,6 @@ export class MainWindow {
     window.on('focus', this.onFocus)
     window.on('closed', () => (this.window = null))
     window.once('ready-to-show', () => window.show())
-    window.loadURL(`${ORIGIN}/renderer/main.html${about ? '#about' : ''}`)
+    window.loadURL(`${ORIGIN}/renderer/main.html${view ? `#${view}` : ''}`)
   }
 }

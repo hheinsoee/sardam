@@ -60,6 +60,7 @@ async function add(link) {
     memory: Math.ceil((size / 1e9) * 13) / 10,
     ...(!isLocked && { url }),
     page,
+    recommend_lang: [],
     about: { en: 'TODO: say why somebody would choose this model.' },
   }
   const content = JSON.parse(fs.readFileSync(list, 'utf8'))
@@ -67,6 +68,7 @@ async function add(link) {
   fs.writeFileSync(list, `${JSON.stringify(content, null, 2)}\n`)
   console.log(`Added ${id} to models.json. Next:
 - check the name and the licence, and write "about"
+- put the languages you tried and liked in "recommend_lang"
 - pnpm model:try ${id} en my`)
   if (isLocked) console.log('- people must accept something on its page first, so it has no "url"')
 }

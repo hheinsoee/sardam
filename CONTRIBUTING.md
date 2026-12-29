@@ -2,6 +2,10 @@
 
 Thank you for helping. Small changes are very welcome, and you can write in Burmese or English.
 
+The app shows everybody who helped under About. If you want to be there, add your name and your
+GitHub name to [`contributors.json`](contributors.json) in your pull request. Translations, testing
+and good bug reports count too.
+
 Start with `pnpm install` and `pnpm check`. The rules that must not be broken, such as never saving
 sound, are in [AGENTS.md](AGENTS.md).
 
@@ -46,6 +50,7 @@ language that a reviewer can read, and a normal sentence takes less than about 2
 | `url` | Where the app downloads it. Leave it out when people must accept something on the page first |
 | `page` | The web page of the model |
 | `prompt` | Optional, for `chat`: the exact request the model was trained on, with `{source}`, `{target}` and `{text}` |
+| `recommend_lang` | Codes of the languages you tried and found good, such as `["my", "th"]`: what is spoken for `speech`, the target for `translation`. The app offers the model first to people who chose one of them |
 | `about` | Why somebody would choose it, by language |
 
 The order matters: the first model of each role is the best one. Put a new model last and say in the

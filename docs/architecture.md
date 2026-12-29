@@ -58,6 +58,8 @@ load our own files and nothing else.
 
 ```
 models.json    The models the app offers. People add to it (see CONTRIBUTING.md)
+releases.json  What changed in each version. Installed apps read it from the main branch
+contributors.json  The people shown under About
 src/
   core/        Plain logic, no Electron: segmenter, cutting text, session, settings
   main/        Electron main process: windows, engines, models, downloads
@@ -216,6 +218,9 @@ in a `models` folder inside the app's user data folder.
 
 **One button.** `recommended()` picks the first model of each role that uses at most a quarter of the
 computer's memory and can be downloaded without an account. Pressing Download gets what is missing.
+
+**The newest list** comes from `main` when somebody presses the button. It is kept in
+`model-list.json` in the user data folder until a new version of the app brings another list.
 
 **Downloads** continue after a lost connection and after the app was closed. The unfinished file ends
 in `.part`. It gets its real name only after its SHA-256 matches `models.json`.

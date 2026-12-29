@@ -7,7 +7,8 @@ Play a video, join a call or a lesson, or let people talk near the microphone. W
 appears in a small window that stays on top, in the language you choose. It also shows captions
 without a translation, for people who are deaf or hard of hearing.
 
-Everything runs on your own computer. Sound is never saved and never sent anywhere.
+Everything runs on your own computer. Sound is never saved and never sent anywhere. Once a day the
+app asks GitHub whether there is a new version. You can turn that off.
 
 > **Status: a test version.** It works on Macs with an Apple chip (M1 or newer) and macOS 14.2 or
 > later. Windows is next.
@@ -93,6 +94,7 @@ terms:
 | [VoxNexus-MT-0.6B](https://huggingface.co/voxnexusai/VoxNexus-MT-0.6B-GGUF) (translation) | VoxNexus MT Community License 1.0 and the Gemma Terms of Use |
 | [Hy-MT3 1.8B](https://huggingface.co/tencent/Hy-MT3-1.8B-GGUF) (translation) | Apache-2.0 |
 | [Electron](https://github.com/electron/electron) | MIT, and the licences of Chromium |
+| [Lucide](https://lucide.dev) icons | ISC and MIT |
 | Fonts | SIL Open Font License |
 
 VoxNexus-MT is free for personal, research and other non-commercial use. Commercial users must

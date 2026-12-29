@@ -47,27 +47,44 @@ header,
 footer {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 8px;
   flex: none;
   background: var(--bar);
   user-select: none;
 }
 header {
   -webkit-app-region: drag;
-  min-height: 56px;
-  padding: 10px 16px 10px 88px; /* room for the macOS window buttons */
+  min-height: 52px;
+  padding: 0 14px 0 88px; /* room for the macOS window buttons */
   border-bottom: 1px solid var(--rule);
 }
-header > * {
+header button {
   -webkit-app-region: no-drag;
 }
-header .space {
-  -webkit-app-region: drag;
+nav {
+  display: flex;
   align-self: stretch;
+  gap: 4px;
 }
-header label span {
-  position: absolute;
-  clip-path: inset(50%);
+nav button {
+  height: auto;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  color: var(--dim);
+  box-shadow: inset 0 -2px transparent;
+}
+nav button:hover {
+  background: none;
+  color: var(--text);
+}
+nav button[aria-selected='true'] {
+  color: var(--text);
+  font-weight: 600;
+  box-shadow: inset 0 -2px var(--gold);
+}
+nav button:focus-visible {
+  outline-offset: -4px;
 }
 footer {
   padding: 7px 16px;
@@ -81,8 +98,7 @@ footer {
 
 button,
 select {
-  height: 32px;
-  padding: 0 12px;
+  height: 34px;
   border: 1px solid var(--rule);
   border-radius: 8px;
   background: var(--control);
@@ -90,12 +106,14 @@ select {
   font: inherit;
   white-space: nowrap;
 }
-select {
-  max-width: 170px;
-  text-overflow: ellipsis;
+button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  padding: 0 12px;
 }
-button:hover,
-select:hover {
+button:hover {
   background: var(--control-hover);
 }
 button:disabled {
@@ -106,6 +124,16 @@ button:disabled {
   outline: 2px solid var(--gold);
   outline-offset: 2px;
 }
+.icon {
+  flex: none;
+  width: 17px;
+  height: 17px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
 .primary {
   border-color: transparent;
   background: var(--gold);
@@ -115,24 +143,10 @@ button:disabled {
 .primary:hover {
   background: #ffd267;
 }
-#toggle {
-  min-width: 84px;
-}
-.on #toggle {
-  border-color: var(--rule);
-  background: var(--control);
-  color: var(--text);
-}
-footer button {
-  height: 26px;
-  padding: 0 9px;
-  font-size: 13px;
-}
 
 main {
   flex: 1;
-  overflow-y: auto;
-  padding: 20px 28px 28px;
+  min-height: 0;
 }
 h1 {
   margin: 0 0 6px;
@@ -140,9 +154,18 @@ h1 {
   line-height: 1.6;
 }
 h2 {
+  display: flex;
+  align-items: center;
+  gap: 8px;
   margin: 0;
   font-size: 15px;
   line-height: 1.6;
+}
+h2 + p {
+  margin-top: 4px;
+}
+h2 .icon {
+  color: var(--dim);
 }
 main p {
   max-width: 62ch;
@@ -151,12 +174,137 @@ main p {
   line-height: 1.75;
 }
 
+/* The way of the sound: where it comes from, what is spoken, what you read. */
+#page-transcript {
+  display: flex;
+  flex-direction: column;
+}
+#controls {
+  display: flex;
+  gap: 12px;
+  flex: none;
+  padding: 16px;
+  border-bottom: 1px solid var(--rule);
+}
+#toggle {
+  flex: none;
+  min-width: 112px;
+  height: 64px;
+  border-radius: 12px;
+  font-size: 17px;
+}
+#toggle .icon {
+  width: 20px;
+  height: 20px;
+  fill: currentColor;
+}
+.on #toggle {
+  border-color: var(--rule);
+  background: var(--control);
+  color: var(--text);
+}
+.route {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  min-width: 0;
+  height: 64px;
+  border: 1px solid var(--rule);
+  border-radius: 12px;
+  background: var(--control);
+}
+.route .to {
+  color: var(--gold);
+}
+.stop {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  color: var(--dim);
+}
+.stop > .icon {
+  position: absolute;
+  top: 23px;
+  left: 14px;
+}
+.stop > .more {
+  right: 10px;
+  left: auto;
+  width: 14px;
+  pointer-events: none;
+}
+.stop span {
+  position: absolute;
+  top: 10px;
+  left: 42px;
+  font-size: 12px;
+  pointer-events: none;
+}
+.stop select {
+  width: 100%;
+  height: 100%;
+  padding: 24px 26px 4px 42px;
+  border: 0;
+  border-radius: 11px;
+  background: none;
+  font-size: 15px;
+  font-weight: 600;
+  text-overflow: ellipsis;
+  appearance: none;
+}
+.stop:hover select {
+  background: var(--control-hover);
+}
+.stop select option {
+  background: var(--control);
+}
+.if-microphone,
+.microphone .if-system {
+  display: none;
+}
+.microphone .if-microphone {
+  display: block;
+}
+
+#transcript {
+  position: relative;
+  flex: 1;
+  overflow-y: auto;
+  padding: 14px 28px 28px;
+}
 #empty {
-  margin-top: 12vh;
+  margin-top: 11vh;
   text-align: center;
+}
+#empty .icon {
+  width: 40px;
+  height: 40px;
+  color: var(--dim);
+  stroke-width: 1.5;
 }
 #empty p {
   margin: 0 auto;
+}
+#tools {
+  position: sticky;
+  z-index: 1;
+  top: 0;
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+}
+#dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--bad);
+}
+#dot.good {
+  background: var(--good);
+}
+#dot.busy {
+  background: var(--gold);
 }
 #lines {
   margin: 0;
@@ -187,10 +335,17 @@ time {
   color: var(--dim);
 }
 
-#setup {
-  width: min(660px, 100%);
-  margin: 0 auto;
-  padding-top: 40px;
+.page {
+  overflow-y: auto;
+  padding: 30px max(28px, 50% - 340px) 40px;
+}
+.page h2 {
+  margin-top: 34px;
+}
+.page h1 small {
+  color: var(--dim);
+  font-size: 14px;
+  font-weight: 400;
 }
 .models,
 #problems {
@@ -203,9 +358,6 @@ time {
   margin-top: 18px;
   padding: 0 22px;
   font-size: 16px;
-}
-#setup h2 {
-  margin-top: 34px;
 }
 .models {
   margin: 8px 0 12px;
@@ -236,6 +388,10 @@ h3 {
   font-size: 12px;
   line-height: 1.8;
 }
+.good-for {
+  color: var(--text);
+  font-size: 13px;
+}
 .facts {
   font-size: 13px;
 }
@@ -258,27 +414,32 @@ progress {
   margin-top: 8px;
   accent-color: var(--gold);
 }
-button.link {
-  height: auto;
-  padding: 0;
-  border: 0;
-  background: none;
-  color: var(--dim);
-  text-decoration: underline;
-  text-underline-offset: 3px;
-}
-button.link:hover {
-  color: var(--text);
-}
 .actions {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  gap: 10px;
+  gap: 8px;
 }
+.page > .actions {
+  margin: 12px 0;
+}
+#list-news,
+#update-news,
 #checking {
   color: var(--dim);
 }
-#problems li {
+.tick {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.tick input {
+  width: 16px;
+  height: 16px;
+  accent-color: var(--gold);
+}
+#problems li,
+#update-state.bad {
   color: var(--bad);
 }
 
@@ -299,17 +460,20 @@ dialog p {
   color: var(--dim);
   line-height: 1.75;
 }
-dialog h2 {
-  margin-top: 20px;
+#changes {
+  margin: 16px 0;
+  line-height: 1.75;
 }
-dialog .actions {
-  margin-top: 10px;
+#changes ul {
+  margin: 0 0 10px;
+  padding-left: 20px;
+}
+#update-state {
+  margin-top: 8px;
 }
 dialog form {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
   margin-top: 22px;
-  text-align: right;
-}
-
-#setup .actions {
-  margin: 12px 0;
 }

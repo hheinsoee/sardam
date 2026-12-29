@@ -11,6 +11,7 @@ import { STRINGS, languageList, languageName } from '../shared/strings.js'
  * @property {() => boolean} isShown
  * @property {(show: boolean) => void} show
  * @property {() => void} openMain
+ * @property {() => void} openUpdate
  * @property {(settings: Partial<Settings>) => void} change
  */
 
@@ -35,8 +36,8 @@ export class MenuBar {
   }
 
   /** @param {Actions} actions */
-  #menu({ state, toggle, isShown, show, openMain, change }) {
-    const { listening, settings } = state()
+  #menu({ state, toggle, isShown, show, openMain, openUpdate, change }) {
+    const { listening, settings, update } = state()
     const t = STRINGS[settings.uiLanguage]
     const { uiLanguage, language, target } = settings
     const radio = /** @type {const} */ ('radio')
@@ -59,7 +60,15 @@ export class MenuBar {
       click: () => change({ target: 'none' }),
     }
     const targetName = target === 'none' ? t.captionsOnly : languageName(target, uiLanguage)
+    /** @type {Electron.MenuItemConstructorOptions[]} */
+    const news = update
+      ? [
+          { label: `${t.newVersion} ${update.releases[0].version}…`, click: openUpdate },
+          { type: 'separator' },
+        ]
+      : []
     return Menu.buildFromTemplate([
+      ...news,
       { label: listening ? t.menuStop : t.menuStart, click: toggle },
       { label: isShown() ? t.menuHide : t.menuShow, click: () => show(!isShown()) },
       { label: t.menuMain, click: openMain },

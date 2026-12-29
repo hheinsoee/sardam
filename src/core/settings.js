@@ -17,6 +17,8 @@ export const DEFAULTS = {
   width: 760,
   showOriginal: true,
   place: null,
+  checkUpdates: true,
+  announced: '',
 }
 
 /**
@@ -47,5 +49,7 @@ export function parseSettings(data, fallback = DEFAULTS) {
       : fallback.width,
     showOriginal: typeof d.showOriginal === 'boolean' ? d.showOriginal : fallback.showOriginal,
     place: placeIsValid ? { x: p.x, y: p.y, anchor: p.anchor } : fallback.place,
+    checkUpdates: typeof d.checkUpdates === 'boolean' ? d.checkUpdates : fallback.checkUpdates,
+    announced: typeof d.announced === 'string' ? d.announced : fallback.announced,
   }
 }

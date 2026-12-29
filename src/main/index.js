@@ -1,4 +1,4 @@
-/** @import { AppState, Download, Line, Model, ModelRole, Settings, SubtitleEvent } from '../shared/types.js' */
+/** @import { AppState, CatalogueModel, Download, Line, Model, ModelRole, Settings, SubtitleEvent } from '../shared/types.js' */
 /** @import { IpcMainEvent, IpcMainInvokeEvent, WebContents } from 'electron' */
 import {
   Menu,
@@ -13,7 +13,8 @@ import {
 import fs from 'node:fs'
 import os from 'node:os'
 import path from 'node:path'
-import { MODELS, fileNameOf, recommended } from '../core/models.js'
+import contributors from '../../contributors.json' with { type: 'json' }
+import { fileNameOf, keepOwned, readList, recommended } from '../core/models.js'
 import { Session } from '../core/session.js'
 import { DEFAULTS, parseSettings } from '../core/settings.js'
 import { day, toText } from '../core/transcript.js'
@@ -24,11 +25,16 @@ import { DownloadError, download } from './download.js'
 import { ChatTranslationEngine, SpeechEngine, TranslationEngine } from './engines.js'
 import { MainWindow } from './main-window.js'
 import { MenuBar } from './menu-bar.js'
+import { loadList, saveList } from './model-list.js'
 import { ModelStore } from './model-store.js'
+import { fetchJson } from './online.js'
 import { ORIGIN, registerPages, servePages } from './pages.js'
+import { reopenAfterQuit, replaceApp } from './replace-app.js'
 import { loadSettings, saveSettings } from './settings-file.js'
 import { SubtitleWindow } from './subtitle-window.js'
+import { Updates } from './updates.js'
 
+const DAY = 24 * 60 * 60 * 1000
 /** Longer than any segment: 14 s of 16 kHz sound is 448 kB. */
 const MAX_SOUND = 1_000_000
 const PRIVACY =
@@ -58,19 +64,19 @@ function run() {
   const target = system.filter((code) => code !== 'en').find(isTarget) ?? DEFAULTS.target
 
   const memory = os.totalmem() / 2 ** 30
+  const listFile = path.join(app.getPath('userData'), 'model-list.json')
 
   /** @type {AppState} */
   const state = {
     version: app.getVersion(),
     settings: loadSettings(settingsFile, { ...DEFAULTS, uiLanguage, target }),
+    contributors: contributors.people,
+    update: null,
     models: {
-      catalogue: MODELS,
+      catalogue: loadList(listFile),
       installed: [],
       ready: { speech: null, translation: null },
-      recommended: {
-        speech: recommended('speech', memory).id,
-        translation: recommended('translation', memory).id,
-      },
+      recommended: { speech: '', translation: '' },
       needed: [],
       downloads: {},
       checking: true,
@@ -92,7 +98,7 @@ function run() {
   servePages()
   allowOnlyOurPages()
 
-  const store = new ModelStore(path.join(app.getPath('userData'), 'models'))
+  const store = new ModelStore(path.join(app.getPath('userData'), 'models'), state.models.catalogue)
   const subtitles = new SubtitleWindow({
     place: state.settings.place,
     onPlace: (place) => change({ place }),
@@ -104,6 +110,7 @@ function run() {
     isShown: () => subtitles.window.isVisible(),
     show: (yes) => (yes ? subtitles.window.showInactive() : subtitles.window.hide()),
     openMain: () => main.open(),
+    openUpdate: () => main.open('update'),
     change,
   })
 
@@ -117,6 +124,7 @@ function run() {
   /** @param {Partial<AppState>} [next] */
   function update(next = {}) {
     Object.assign(state, next)
+    state.models.recommended = recommendedModels()
     state.models.needed = neededModels()
     menuBar.paint(state)
     if (next.settings) setAppMenu()
@@ -146,7 +154,7 @@ function run() {
     const t = text()
     /** @type {Electron.MenuItemConstructorOptions[]} */
     const items = [
-      { label: t.menuAbout, click: () => main.open({ about: true }) },
+      { label: t.menuAbout, click: () => main.open('about') },
       { type: 'separator' },
       { role: 'hide' },
       { role: 'hideOthers' },
@@ -165,6 +173,16 @@ function run() {
 
   // ---- Models and engines
 
+  /** Ids of the best models for this computer and the chosen languages. */
+  function recommendedModels() {
+    const { catalogue } = state.models
+    const { language, target } = state.settings
+    return {
+      speech: recommended('speech', memory, language, catalogue)?.id ?? '',
+      translation: recommended('translation', memory, target, catalogue)?.id ?? '',
+    }
+  }
+
   /** The models somebody needs who just wants to start. */
   function neededModels() {
     const { settings, models } = state
@@ -174,11 +192,33 @@ function run() {
     return roles.filter((role) => !models.ready[role]).map((role) => models.recommended[role])
   }
 
+  /** Electron's own requests follow the proxy settings of the system. @param {string} url @param {RequestInit} init */
+  const request = (url, init) => net.fetch(url, init)
+
+  /** Gets the newest models.json. The app does this only when somebody asks. */
+  async function updateList() {
+    const data = await fetchJson('models.json', request).catch((error) => {
+      console.error('model list:', error)
+      return null
+    })
+    if (!data) return 'no connection'
+    const newest = readList(data)
+    if (!newest) return 'too new'
+    const { catalogue, installed } = state.models
+    const models = keepOwned(newest, catalogue, [...installed.map((m) => m.id), ...running.keys()])
+    saveList(listFile, models)
+    store.known = models
+    update({ models: { ...state.models, catalogue: models } })
+    await checkModels()
+    const isNew = (/** @type {CatalogueModel} */ m) => !catalogue.some((c) => c.sha256 === m.sha256)
+    return models.filter(isNew).map((m) => m.name)
+  }
+
   /** @type {Map<string, AbortController>} */
   const running = new Map()
   /** @param {unknown} id */
   async function startDownload(id) {
-    const model = MODELS.find((m) => m.id === id)
+    const model = state.models.catalogue.find((m) => m.id === id)
     if (!model?.url || running.has(model.id)) return
     const { url, size, sha256, role } = model
     const file = fileNameOf(url)
@@ -199,8 +239,7 @@ function run() {
         sha256,
         file: path.join(store.folder, file),
         signal: stopper.signal,
-        // Electron's own requests follow the proxy settings of the system.
-        request: (address, init) => net.fetch(address, init),
+        request,
         onProgress(bytes) {
           received = bytes
           if (Date.now() - shownAt < 300) return
@@ -401,6 +440,42 @@ function run() {
     return true
   }
 
+  // ---- New versions of the app
+
+  const updates = new Updates({
+    version: state.version,
+    folder: path.join(app.getPath('userData'), 'update'),
+    request,
+    onChange: (next) => update({ update: next }),
+  })
+
+  async function checkDaily() {
+    if (!state.settings.checkUpdates) return
+    await updates.check()
+    const version = state.update?.releases[0].version
+    // Opens a window only once for each version, and never while somebody reads subtitles.
+    if (!version || version === state.settings.announced || state.listening) return
+    change({ announced: version })
+    main.open('update')
+  }
+
+  async function installUpdate() {
+    if (updates.current?.step !== 'ready' || !(await mayClose())) return
+    updates.installing()
+    if (state.listening) runInSubtitles('turnOff')
+    const bundle = path.resolve(process.execPath, '../../..') // SarDam.app
+    try {
+      if (!app.isPackaged) throw new Error('only the packaged app can replace itself')
+      reopenAfterQuit(bundle, await replaceApp(updates.file, bundle))
+    } catch (error) {
+      console.error('replace:', error)
+      await dialog.showMessageBox({ message: text().replaceTitle, detail: text().replaceText })
+      await shell.openPath(updates.file)
+    }
+    closing = true
+    app.quit()
+  }
+
   // ---- What the windows may ask for. Every message is checked for the right sender.
 
   /** @param {string} prefix @param {() => WebContents | undefined} from */
@@ -462,6 +537,8 @@ function run() {
     lines: () => lines,
     save,
     clear,
+    updateList,
+    checkUpdate: () => updates.check(),
     async chooseModel() {
       const { filePaths } = await dialog.showOpenDialog({
         properties: ['openFile'],
@@ -487,7 +564,18 @@ function run() {
     toggleListening: toggle,
     openModelsFolder: () => shell.openPath(store.folder),
     openLink: (name) => open(LINKS, name),
-    openModelPage: (id) => open(Object.fromEntries(MODELS.map((m) => [m.id, m.page])), id),
+    openModelPage: (id) =>
+      open(Object.fromEntries(state.models.catalogue.map((m) => [m.id, m.page])), id),
+    openContributor: (name) =>
+      open(
+        Object.fromEntries(
+          contributors.people.map(({ github }) => [github, `https://github.com/${github}`]),
+        ),
+        name,
+      ),
+    downloadUpdate: () => void updates.download(),
+    stopUpdate: () => updates.stop(),
+    installUpdate: () => void installUpdate(),
     download: (ids) => Array.isArray(ids) && ids.forEach((id) => void startDownload(id)),
     stopDownload: (id) => running.get(id)?.abort(),
   })
@@ -504,10 +592,15 @@ function run() {
   app.on('second-instance', () => main.open())
   app.on('window-all-closed', () => {}) // the menu bar icon keeps the app running
 
-  let quitting = false
-  app.on('before-quit', (event) => {
-    if (quitting || !state.unsaved) return
-    event.preventDefault()
+  if (app.isPackaged) {
+    setTimeout(checkDaily, 5000)
+    setInterval(checkDaily, DAY)
+  }
+
+  let closing = false
+  /** Asks what to do with lines that are not saved. @returns {Promise<boolean>} false to stay open. */
+  async function mayClose() {
+    if (!state.unsaved) return true
     const t = text()
     const answer = dialog.showMessageBoxSync({
       message: t.quitTitle,
@@ -516,10 +609,14 @@ function run() {
       defaultId: 0,
       cancelId: 2,
     })
-    if (answer === 2) return
-    void (answer === 0 ? save() : Promise.resolve(true)).then((done) => {
-      if (!done) return
-      quitting = true
+    return answer === 0 ? save() : answer === 1
+  }
+  app.on('before-quit', (event) => {
+    if (closing || !state.unsaved) return
+    event.preventDefault()
+    void mayClose().then((yes) => {
+      if (!yes) return
+      closing = true
       app.quit()
     })
   })

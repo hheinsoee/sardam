@@ -26,8 +26,9 @@ same change as the code.
 - Audio is never written to disk and never sent to an internet service.
 - Transcripts stay in memory until the user presses Save.
 - No analytics or crash reporting.
-- The app may contact the internet only to download models or to open a web page
-  the user clicked.
+- The app may contact the internet only to download what the user asked for (a model, the newest
+  `models.json`, an update), to open a web page the user clicked, and to read `releases.json` once
+  a day. The user can turn the daily check off. No request says anything about the user.
 
 **Security**
 - Renderer windows keep `contextIsolation: true`, `sandbox: true` and
@@ -87,10 +88,25 @@ same change as the code.
 | `pnpm exec electron scripts/try-app.mjs …` | Run the real app with a sound file and save pictures. Usage is in the file |
 | `pnpm pack:dir` | Build an unpacked app for testing, in `dist/` |
 | `pnpm pack:installer` | Build the `.dmg` or the Windows installer, in `dist/` |
+| `pnpm release` | Put the installer's SHA-256 into `releases.json` and print the release text |
 
 On macOS, test computer sound with `pnpm pack:dir`, not `pnpm dev`. macOS gives
 the audio permission to the program that started the app, so under `pnpm dev` it
 goes to your terminal, which usually cannot ask for it.
+
+## Releasing a version
+
+The app tells everybody about a version as soon as its entry in `releases.json` on `main` has
+`files`. So the installer goes online first, and `releases.json` last.
+
+1. Raise `version` in `package.json`. Write what changed at the top of `releases.json`, in English
+   and Burmese, for people who do not program. Check that everybody who helped is in
+   `contributors.json`.
+2. `pnpm check`, `pnpm pack:installer`, then `pnpm release > notes.md`.
+3. Commit everything except `releases.json`, tag it `v1.2.3`, push the tag, and make the GitHub
+   release with `dist/SarDam-mac-arm64.dmg` and `notes.md`. Never rename the installer: the app and
+   the landing page link to that name.
+4. Commit and push `releases.json`. Then update an older copy of the app with its own button.
 
 ## Where things are
 

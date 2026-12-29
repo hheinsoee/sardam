@@ -1,0 +1,39 @@
+{
+  "readme": "What changed in each version, newest first. The app reads this file from the main branch to tell people about a new version. `pnpm release` fills in `files`. Until then the app ignores the entry.",
+  "releases": [
+    {
+      "version": "0.1.2",
+      "date": "2026-12-29",
+      "changes": {
+        "en": [
+          "A clearer main window: Transcript, Models and About are at the top, and every button has an icon.",
+          "SarDam tells you about a new version, shows what changed, and updates itself.",
+          "A button gets the newest list of models, without waiting for a new version.",
+          "Each model shows the languages it is recommended for.",
+          "About shows the people who help."
+        ],
+        "my": [
+          "Main window ကို နားလည်ရလွယ်အောင် ပြန်ပြင်ထားပါတယ်။ မှတ်တမ်း၊ Model များ၊ App အကြောင်း တို့ကို အပေါ်မှာ ထားပြီး ခလုတ်တိုင်းမှာ icon ပါပါတယ်။",
+          "ဗားရှင်းသစ်ထွက်ရင် အသိပေးပြီး ဘာတွေပြောင်းလဲ ပြပါတယ်။ App က ကိုယ်တိုင် update လုပ်ပေးပါတယ်။",
+          "ဗားရှင်းသစ်ကို မစောင့်ဘဲ model စာရင်းအသစ်ကို ခလုတ်နှိပ်ပြီး ယူနိုင်ပါပြီ။",
+          "Model တစ်ခုစီမှာ ဘယ်ဘာသာစကားအတွက် အကြံပြုလဲ ပြထားပါတယ်။",
+          "App အကြောင်း မှာ ပါဝင်ကူညီသူတွေကို ပြထားပါတယ်။"
+        ]
+      }
+    },
+    {
+      "version": "0.1.1",
+      "date": "2026-12-29",
+      "changes": {
+        "en": ["The first test version for Macs."],
+        "my": ["Mac အတွက် ပထမဆုံး စမ်းသပ်ဗားရှင်းပါ။"]
+      },
+      "files": {
+        "darwin-arm64": {
+          "size": 129935742,
+          "sha256": "4b5bb47e7a9cfcfd5b619ea6fd55bf1a8efa9783ecad086a15ed99270dc376fd"
+        }
+      }
+    }
+  ]
+}

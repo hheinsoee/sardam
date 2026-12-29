@@ -48,6 +48,34 @@ export interface Settings {
   width: number
   showOriginal: boolean
   place: { x: number; y: number; anchor: 'top' | 'bottom' } | null
+  /** Look for a new version once a day. */
+  checkUpdates: boolean
+  /** The newest version this person was told about, so the window opens for it only once. */
+  announced: string
+}
+
+/** One entry of releases.json. */
+export interface Release {
+  version: string
+  date: string
+  /** English is shown where a translation is missing. */
+  changes: { en: string[] } & Partial<Record<UiLanguage, string[]>>
+  /** By kind of computer, such as 'darwin-arm64'. Missing until the installers are online. */
+  files?: Record<string, { size: number; sha256: string }>
+}
+/** A new version of the app. */
+export interface Update {
+  /** Everything newer than this version, newest first. */
+  releases: Release[]
+  step: 'new' | 'downloading' | 'ready' | 'installing'
+  received: number
+  size: number
+  problem: Download['problem']
+}
+export interface Contributor {
+  name: string
+  /** Their name on GitHub. */
+  github: string
 }
 
 export type ModelRole = 'speech' | 'translation'
@@ -70,6 +98,8 @@ export interface CatalogueModel {
   page: string
   /** What to ask a chat model, with {source}, {target} and {text}. */
   prompt?: string
+  /** Codes of the languages it was tried with and is good at. For speech what is spoken, else the target. */
+  recommend_lang?: string[]
   /** Why somebody would choose it. English is shown where a translation is missing. */
   about: { en: string } & Partial<Record<UiLanguage, string>>
 }
@@ -95,7 +125,7 @@ export interface ModelState {
   installed: Model[]
   /** The model in use for each role, or null when it still has to be added. */
   ready: Record<ModelRole, Model | null>
-  /** By role: the id of the model that suits this computer best. */
+  /** By role: the id of the model that suits this computer best, or empty. */
   recommended: Record<ModelRole, string>
   /** What the one big button downloads. Empty when nothing is missing. */
   needed: string[]
@@ -112,6 +142,9 @@ export type EngineState = 'waiting for models' | 'loading' | 'ready' | 'failed'
 export interface AppState {
   version: string
   settings: Settings
+  contributors: Contributor[]
+  /** null when this is the newest version, or nobody has looked yet. */
+  update: Update | null
   models: ModelState
   engines: EngineState
   listening: boolean
@@ -146,6 +179,7 @@ export interface SubtitleBridge {
   onEvent(handler: (event: SubtitleEvent) => void): void
 }
 
+export type MainView = 'about' | 'update'
 /** What the main window may ask the main process to do. */
 export interface MainBridge {
   state(): Promise<AppState>
@@ -156,9 +190,20 @@ export interface MainBridge {
   stopDownload(id: string): void
   openModelsFolder(): void
   openModelPage(id: string): void
+  /** Fetches the newest models.json. The answer is the names of the new models, or why it failed. */
+  updateList(): Promise<string[] | 'no connection' | 'too new'>
+  checkUpdate(): Promise<'new' | 'newest' | 'no connection'>
+  downloadUpdate(): void
+  stopUpdate(): void
+  installUpdate(): void
+  openContributor(github: string): void
   openLink(name: keyof typeof LINKS): void
   toggleListening(): void
   save(): Promise<boolean>
   clear(): Promise<boolean>
-  onEvent(handler: (event: SubtitleEvent | { type: 'cleared' } | { type: 'about' }) => void): void
+  onEvent(
+    handler: (
+      event: SubtitleEvent | { type: 'cleared' } | { type: 'open'; view: MainView },
+    ) => void,
+  ): void
 }

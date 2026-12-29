@@ -2,14 +2,14 @@
 import { constants } from 'node:fs'
 import fs from 'node:fs/promises'
 import path from 'node:path'
-import { MODELS, kindOf } from '../core/models.js'
+import { kindOf } from '../core/models.js'
 import { sha256 } from './download.js'
 import { readGguf } from './gguf.js'
 
 /** The folder with the models. People may also put files there themselves. */
 export class ModelStore {
-  /** @param {string} folder @param {CatalogueModel[]} [known] */
-  constructor(folder, known = MODELS) {
+  /** @param {string} folder @param {CatalogueModel[]} known */
+  constructor(folder, known) {
     this.folder = folder
     this.known = known
     /** Hashing takes a moment, so results are kept until the file's size or date changes. @type {Record<string, { size: number, changed: number, sha256: string }>} */

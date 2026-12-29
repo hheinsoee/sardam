@@ -1,7 +1,7 @@
 {
   "name": "sardam",
   "productName": "SarDam",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "description": "Live subtitles, translated into your language, for anything your computer plays. Everything runs on your own computer.",
   "license": "MIT",
   "author": "Hein Soe",
@@ -16,13 +16,14 @@
   "packageManager": "pnpm@12.30.1",
   "scripts": {
     "dev": "electron .",
-    "check": "tsc && prettier --check src test scripts models.json && node --test test/*.test.js",
-    "format": "prettier --write src test scripts models.json",
+    "check": "tsc && prettier --check src test scripts *.json && node --test test/*.test.js",
+    "format": "prettier --write src test scripts *.json",
     "engines": "node scripts/engines.mjs",
     "model:add": "node scripts/model.mjs add",
     "model:try": "node scripts/model.mjs try",
     "pack:dir": "electron-builder --dir",
-    "pack:installer": "electron-builder"
+    "pack:installer": "electron-builder",
+    "release": "node scripts/release.mjs"
   },
   "prettier": {
     "semi": false,

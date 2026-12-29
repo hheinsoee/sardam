@@ -13,79 +13,154 @@
   </head>
   <body>
     <header>
-      <button id="toggle" class="primary"></button>
-      <label
-        ><span data-t="source"></span>
-        <select id="source"></select>
-      </label>
-      <label
-        ><span data-t="spokenLanguage"></span>
-        <select id="language"></select>
-      </label>
-      <label
-        ><span data-t="translateTo"></span>
-        <select id="target"></select>
-      </label>
+      <nav role="tablist">
+        <button role="tab" id="tab-transcript">
+          <i data-icon="captions"></i><span data-t="transcript"></span>
+        </button>
+        <button role="tab" id="tab-models">
+          <i data-icon="package"></i><span data-t="models"></span>
+        </button>
+        <button role="tab" id="tab-about">
+          <i data-icon="info"></i><span data-t="about"></span>
+        </button>
+      </nav>
       <span class="space"></span>
-      <button id="clear" data-t="clear"></button>
-      <button id="save" data-t="save"></button>
+      <button id="open-update" class="primary" hidden></button>
+      <button id="ui-language"></button>
     </header>
 
-    <main id="transcript">
-      <div id="empty">
-        <h1 data-t="emptyTitle"></h1>
-        <p data-t="emptyText"></p>
+    <main id="page-transcript">
+      <section id="controls">
+        <button id="toggle" class="primary"></button>
+        <div class="route">
+          <label class="stop">
+            <i data-icon="volume-2" class="if-system"></i
+            ><i data-icon="mic" class="if-microphone"></i>
+            <span data-t="source"></span>
+            <select id="source"></select
+            ><i data-icon="chevron-down" class="more"></i>
+          </label>
+          <i data-icon="arrow-right" class="to"></i>
+          <label class="stop">
+            <i data-icon="audio-lines"></i>
+            <span data-t="spokenLanguage"></span>
+            <select id="language"></select
+            ><i data-icon="chevron-down" class="more"></i>
+          </label>
+          <i data-icon="arrow-right" class="to"></i>
+          <label class="stop">
+            <i data-icon="languages"></i>
+            <span data-t="translateTo"></span>
+            <select id="target"></select
+            ><i data-icon="chevron-down" class="more"></i>
+          </label>
+        </div>
+      </section>
+      <div id="transcript">
+        <div id="empty">
+          <i data-icon="captions"></i>
+          <h1 data-t="emptyTitle"></h1>
+          <p data-t="emptyText"></p>
+        </div>
+        <div id="tools">
+          <button id="clear"><i data-icon="trash"></i><span data-t="clear"></span></button>
+          <button id="save"><i data-icon="save"></i><span data-t="save"></span></button>
+        </div>
+        <ol id="lines"></ol>
       </div>
-      <ol id="lines"></ol>
     </main>
 
-    <main id="setup" hidden>
+    <main id="page-models" class="page" hidden>
       <h1 id="setupTitle"></h1>
       <p id="setupText" data-t="setupText"></p>
       <button id="get" class="primary"></button>
-      <h2 data-t="speechModel"></h2>
+      <h2><i data-icon="audio-lines"></i><span data-t="speechModel"></span></h2>
       <ul id="speech" class="models"></ul>
-      <h2 data-t="translationModel"></h2>
+      <h2><i data-icon="languages"></i><span data-t="translationModel"></span></h2>
       <ul id="translation" class="models"></ul>
-      <p><button class="link" data-link="addModel" data-t="suggest"></button></p>
-      <h2 data-t="ownTitle"></h2>
+      <div class="actions">
+        <button id="refresh"><i data-icon="refresh-cw"></i><span data-t="refresh"></span></button>
+        <button data-link="addModel">
+          <i data-icon="lightbulb"></i><span data-t="suggest"></span>
+        </button>
+      </div>
+      <p id="list-news" role="status"></p>
+      <h2><i data-icon="file-plus"></i><span data-t="ownTitle"></span></h2>
       <p data-t="ownText"></p>
       <div class="actions">
-        <button id="choose" data-t="chooseFile"></button>
-        <button id="folder" data-t="openFolder"></button>
-        <button data-link="findModels" data-t="findModels"></button>
-        <span id="checking" role="status" data-t="checking"></span>
+        <button id="choose"><i data-icon="file-plus"></i><span data-t="chooseFile"></span></button>
+        <button id="folder">
+          <i data-icon="folder-open"></i><span data-t="openFolder"></span>
+        </button>
+        <button data-link="findModels">
+          <i data-icon="search"></i><span data-t="findModels"></span>
+        </button>
       </div>
+      <p id="checking" role="status" data-t="checking"></p>
       <ul id="problems" role="alert"></ul>
     </main>
 
-    <footer>
-      <span data-t="privacy"></span>
-      <span class="space"></span>
-      <button id="open-about" data-t="about"></button>
-      <button id="models-toggle"></button>
-      <button id="ui-language"></button>
-    </footer>
-
-    <dialog id="about" aria-labelledby="about-title">
-      <h1 id="about-title" data-t="appName"></h1>
-      <p><span data-t="version"></span> <span id="version"></span></p>
+    <main id="page-about" class="page" hidden>
+      <h1><span data-t="appName"></span> <small id="version"></small></h1>
       <p data-t="aboutText"></p>
       <div class="actions">
-        <button data-link="repository" data-t="repository"></button>
-        <button data-link="website" data-t="website"></button>
+        <button data-link="website"><i data-icon="globe"></i><span data-t="website"></span></button>
+        <button data-link="repository">
+          <i data-icon="code-xml"></i><span data-t="repository"></span>
+        </button>
       </div>
-      <h2 data-t="donate"></h2>
+      <h2><i data-icon="circle-arrow-up"></i><span data-t="updates"></span></h2>
+      <div class="actions">
+        <button id="check-update">
+          <i data-icon="refresh-cw"></i><span data-t="checkUpdate"></span>
+        </button>
+        <button data-link="releases">
+          <i data-icon="external-link"></i><span data-t="allVersions"></span>
+        </button>
+        <span id="update-news" role="status"></span>
+      </div>
+      <label class="tick"
+        ><input type="checkbox" id="check-daily" /> <span data-t="checkDaily"></span
+      ></label>
+      <h2><i data-icon="users"></i><span data-t="contributors"></span></h2>
+      <p data-t="contributorsText"></p>
+      <div class="actions">
+        <span id="people" class="actions"></span>
+        <button data-link="contribute">
+          <i data-icon="lightbulb"></i><span data-t="contribute"></span>
+        </button>
+      </div>
+      <h2><i data-icon="heart"></i><span data-t="donate"></span></h2>
       <p data-t="donateText"></p>
       <div class="actions">
-        <button data-link="donate" class="primary" data-t="donate"></button>
+        <button data-link="donate" class="primary">
+          <i data-icon="heart"></i><span data-t="donate"></span>
+        </button>
       </div>
-      <h2 data-t="licences"></h2>
+      <h2><i data-icon="scale"></i><span data-t="licences"></span></h2>
       <p data-t="licenceApp"></p>
       <p data-t="licenceEngines"></p>
+      <p data-t="licenceIcons"></p>
       <p data-t="licenceModels"></p>
       <p id="voxnexus" data-t="licenceVoxNexus"></p>
-      <form method="dialog"><button data-t="close"></button></form>
+    </main>
+
+    <footer>
+      <i id="dot"></i><span id="status" role="status"></span>
+      <span class="space"></span>
+      <i data-icon="shield-check"></i><span data-t="privacy"></span>
+    </footer>
+
+    <dialog id="update" aria-labelledby="update-title">
+      <h1 id="update-title"></h1>
+      <p id="update-from"></p>
+      <div id="changes"></div>
+      <progress id="update-progress"></progress>
+      <p id="update-state" role="status"></p>
+      <form method="dialog">
+        <button data-t="later"></button>
+        <button type="button" id="update-go" class="primary" autofocus></button>
+      </form>
     </dialog>
   </body>
 </html>

@@ -1,42 +1,64 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import { MODELS, fileNameOf, recommended } from '../src/core/models.js'
+import list from '../models.json' with { type: 'json' }
+import { MODELS, isTwin, keepOwned, mistakesIn, readList, recommended } from '../src/core/models.js'
+import { isLanguage, isTarget } from '../src/shared/languages.js'
 
 // These messages are for people who add a model to models.json.
 for (const model of MODELS) {
   test(`models.json: ${model.id}`, () => {
-    const { id, role, kind, name, licence, size, sha256, memory, url, page, prompt, about } = model
-    assert.match(id, /^[a-z0-9.-]+$/, 'id: small letters, numbers, dots and dashes')
-    assert.equal(MODELS.filter((m) => m.id === id).length, 1, 'id: already used')
-    assert.equal(MODELS.filter((m) => m.sha256 === sha256).length, 1, 'this file is already listed')
-    const kinds = role === 'speech' ? ['whisper'] : ['voxnexus', 'translategemma', 'chat']
-    assert.ok(kinds.includes(kind), `kind: one of ${kinds.join(', ')}`)
-    assert.ok(name && licence, 'name and licence are needed')
-    assert.ok(Number.isInteger(size) && size > 1e6, 'size: in bytes')
-    assert.match(sha256, /^[0-9a-f]{64}$/, 'sha256: 64 letters and numbers')
-    assert.ok(memory > 0 && memory < 100, 'memory: in GB')
-    assert.match(page, /^https:\/\//, 'page: a web address')
-    if (url) {
-      assert.match(url, /^https:\/\//, 'url: a web address')
-      assert.match(
-        fileNameOf(url),
-        /^[^/\\]+\.(bin|gguf)$/,
-        'url: must end in a .bin or .gguf file',
-      )
-      assert.equal(MODELS.filter((m) => m.url && fileNameOf(m.url) === fileNameOf(url)).length, 1, 'url: another model has the same file name') // prettier-ignore
+    assert.deepEqual(mistakesIn(model), [])
+    for (const code of model.recommend_lang ?? []) {
+      const isKnown = model.role === 'speech' ? isLanguage(code) : isTarget(code)
+      assert.ok(isKnown, `recommend_lang: ${code} is not in src/shared/languages.js`)
     }
-    if (prompt) assert.ok(prompt.includes('{target}') && prompt.includes('{text}'), 'prompt: needs {target} and {text}') // prettier-ignore
-    assert.ok(about.en && !/todo/i.test(about.en), 'about.en: say why somebody would choose it')
+    const twins = MODELS.filter((m) => m !== model && isTwin(m, model))
+    assert.equal(twins.length, 0, 'this id, file or file name is already on the list')
   })
 }
+
+test('a list from the internet: entries this version cannot use are left out', () => {
+  assert.deepEqual(readList(list), MODELS)
+  const [first] = MODELS
+  const wrong = [
+    null,
+    'text',
+    { ...first, id: 'a', sha256: 'b'.repeat(64), kind: 'from-the-future' },
+    { ...first, id: 'b', sha256: 'c'.repeat(64), role: 'constructor' },
+    { ...first, id: 'c', sha256: 'd'.repeat(64), url: 'https://example.com/..%2F..%2Fx.bin' },
+    { ...first, id: 'd', sha256: 'e'.repeat(64), url: 'http://example.com/x.bin' },
+    { ...first, id: 'e', sha256: 'f'.repeat(64), url: 'https://example.com/%.bin' },
+    { ...first, id: 'f', sha256: '0'.repeat(64), page: 'file:///etc/passwd' },
+    { ...first, id: 'g', sha256: '1'.repeat(64), about: { en: 'x', my: {} } },
+    { ...first, id: 'h', sha256: '2'.repeat(64), recommend_lang: 'my' },
+    first, // twice
+  ]
+  assert.deepEqual(readList({ models: [...MODELS, ...wrong] }), MODELS)
+  for (const data of [null, [], {}, { models: {} }, { models: [first] }]) {
+    assert.equal(readList(data), null) // nothing that translates, so it is not enough
+  }
+})
+
+test('a new list never takes away a model that somebody has', () => {
+  const [a, b, c] = MODELS
+  const newB = { ...b, sha256: 'a'.repeat(64) } // the same id with another file
+  assert.deepEqual(keepOwned([c], [a, b, c], [a.id, null]), [c, a])
+  assert.deepEqual(keepOwned([a, newB], [a, b], [b.id]), [a, b])
+  assert.deepEqual(keepOwned([a, newB], [a, b], []), [a, newB])
+})
 
 test('the recommended model fits the memory of the computer', () => {
   const model = (/** @type {string} */ id, /** @type {number} */ memory, url = 'https://x/a.bin') =>
     ({ ...MODELS[0], id, memory, url }) // prettier-ignore
-  const list = [model('locked', 1, ''), model('large', 4), model('middle', 2), model('small', 1)]
-  assert.equal(recommended('speech', 32, list).id, 'large')
-  assert.equal(recommended('speech', 8, list).id, 'middle')
-  assert.equal(recommended('speech', 2, list).id, 'small')
+  const some = [model('locked', 1, ''), model('large', 4), model('middle', 2), model('small', 1)]
+  assert.equal(recommended('speech', 32, '', some)?.id, 'large')
+  assert.equal(recommended('speech', 8, '', some)?.id, 'middle')
+  assert.equal(recommended('speech', 2, '', some)?.id, 'small')
+  // One that is recommended for the language goes first, if it fits.
+  const byLanguage = some.map((m) => ({ ...m, recommend_lang: [m.id === 'small' ? 'th' : 'ja'] }))
+  assert.equal(recommended('speech', 32, 'th', byLanguage)?.id, 'small')
+  assert.equal(recommended('speech', 32, 'fr', byLanguage)?.id, 'large')
+  assert.equal(recommended('speech', 8, 'ja', byLanguage)?.id, 'middle')
   for (const role of /** @type {const} */ (['speech', 'translation'])) {
     assert.ok(recommended(role, 8), `nothing to download for ${role}`)
   }
