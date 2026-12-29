@@ -3,7 +3,8 @@
 Thank you for helping. Small changes are very welcome, and you can write in Burmese or English.
 
 The app shows everybody who helped under About. If you want to be there, add your name and your
-GitHub name to [`contributors.json`](contributors.json) in your pull request. Translations, testing
+GitHub name to [`contributors.json`](contributors.json) in your pull request. Your GitHub picture is
+added with `pnpm avatars`, by you or by us before the next version. Translations, testing
 and good bug reports count too.
 
 Start with `pnpm install` and `pnpm check`. The rules that must not be broken, such as never saving

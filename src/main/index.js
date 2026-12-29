@@ -14,12 +14,12 @@ import fs from 'node:fs'
 import os from 'node:os'
 import path from 'node:path'
 import contributors from '../../contributors.json' with { type: 'json' }
+import { LINKS, readLinks } from '../core/links.js'
 import { localeFor } from '../core/locales.js'
 import { bestFor, fileNameOf, keepOwned, readList, recommended } from '../core/models.js'
 import { Session } from '../core/session.js'
 import { DEFAULTS, parseSettings } from '../core/settings.js'
 import { day, toText } from '../core/transcript.js'
-import { LINKS } from '../shared/links.js'
 import { isLocaleCode, isTarget, needsTranslation } from '../shared/languages.js'
 import { DownloadError, download } from './download.js'
 import { ChatTranslationEngine, SpeechEngine, TranslationEngine } from './engines.js'
@@ -467,9 +467,20 @@ function run() {
     onChange: (next) => update({ update: next }),
   })
 
+  let links = LINKS
+  /** Looks for a new version of the app, and for addresses that changed in settings.json. */
+  async function askGitHub() {
+    const settings = fetchJson(onMain('settings.json'), request).then(
+      (data) => void (links = readLinks(data)),
+      (error) => console.error('settings:', error),
+    )
+    const [answer] = await Promise.all([updates.check(), settings])
+    return answer
+  }
+
   async function checkDaily() {
     if (!state.settings.checkUpdates) return
-    await updates.check()
+    await askGitHub()
     const version = state.update?.releases[0].version
     // Opens a window only once for each version, and never while somebody reads subtitles.
     if (!version || version === state.settings.announced || state.listening) return
@@ -572,7 +583,7 @@ function run() {
       change({ uiLanguage: code })
       return true
     },
-    checkUpdate: () => updates.check(),
+    checkUpdate: askGitHub,
     async chooseModel() {
       const { filePaths } = await dialog.showOpenDialog({
         properties: ['openFile'],
@@ -597,7 +608,7 @@ function run() {
     change,
     toggleListening: toggle,
     openModelsFolder: () => shell.openPath(store.folder),
-    openLink: (name) => open(LINKS, name),
+    openLink: (name) => open(links, name),
     openModelPage: (id) =>
       open(Object.fromEntries(state.models.catalogue.map((m) => [m.id, m.page])), id),
     openContributor: (name) =>

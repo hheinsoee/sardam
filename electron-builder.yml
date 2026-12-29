@@ -1,7 +1,7 @@
 appId: com.heinsoe.sardam
 productName: SarDam
 directories: { output: dist, buildResources: resources }
-files: [src/**, package.json, models.json, contributors.json, locales/**, '!**/*.d.ts']
+files: [src/**, package.json, models.json, settings.json, contributors.json, locales/**, '!**/*.d.ts']
 extraResources:
   - { from: 'resources/engines/${platform}-${arch}', to: engines }
   - { from: LICENSE, to: LICENSE.txt }

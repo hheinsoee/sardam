@@ -15,7 +15,8 @@ const KINDS = /** @type {Record<string, string[]>} */ ({
 /** @param {unknown} value @returns {value is string} */
 const isText = (value) => typeof value === 'string' && value.trim() !== '' && value.length < 2000
 /** @param {unknown} value @returns {value is string} */
-const isAddress = (value) => isText(value) && value.startsWith('https://') && URL.canParse(value)
+export const isAddress = (value) =>
+  isText(value) && value.startsWith('https://') && URL.canParse(value)
 /** @param {string} url */
 function hasModelName(url) {
   try {

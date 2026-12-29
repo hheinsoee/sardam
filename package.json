@@ -23,6 +23,7 @@
     "model:try": "node scripts/model.mjs try",
     "pack:dir": "electron-builder --dir",
     "pack:installer": "electron-builder",
+    "avatars": "electron scripts/avatars.mjs",
     "release": "node scripts/release.mjs"
   },
   "prettier": {

@@ -27,8 +27,8 @@ same change as the code.
 - Transcripts stay in memory until the user presses Save.
 - No analytics or crash reporting.
 - The app may contact the internet only to download what the user asked for (a model, the newest
-  `models.json`, a language of the app, an update), to open a web page the user clicked, and to read `releases.json` once
-  a day. The user can turn the daily check off. No request says anything about the user.
+  `models.json`, a language of the app, an update), to open a web page the user clicked, and to read
+  `releases.json` and `settings.json` once a day. The user can turn the daily check off. No request says anything about the user.
 
 **Security**
 - Renderer windows keep `contextIsolation: true`, `sandbox: true` and
@@ -40,8 +40,8 @@ same change as the code.
 - A model the app downloads must match the SHA-256 in `models.json` before it gets its real
   name. A model the user adds from a file may be unknown: read its GGUF header, and never
   run code from it.
-- Pages may load only our own files. Open web pages only from `src/shared/links.js` and
-  `models.json`, never an address that a page sends.
+- Pages may load only our own files. Open web pages only from `settings.json`, `models.json` and
+  `contributors.json`, never an address that a page sends.
 
 **Engines**
 - Send `whisper-server` only language codes from `src/shared/languages.js`. An
@@ -89,6 +89,7 @@ same change as the code.
 | `pnpm model:try <id> [from] [to]` | Translate a few sentences with a listed model |
 | `pnpm exec electron scripts/try-app.mjs …` | Run the real app with a sound file and save pictures. Usage is in the file |
 | `pnpm pack:dir` | Build an unpacked app for testing, in `dist/` |
+| `pnpm avatars` | Get the pictures of the people in `contributors.json` |
 | `pnpm pack:installer` | Build the `.dmg` or the Windows installer, in `dist/` |
 | `pnpm release` | Put the installer's SHA-256 into `releases.json` and print the release text |
 
@@ -103,7 +104,7 @@ The app tells everybody about a version as soon as its entry in `releases.json` 
 
 1. Raise `version` in `package.json`. Write what changed at the top of `releases.json`, in English
    and Burmese, for people who do not program. Check that everybody who helped is in
-   `contributors.json`.
+   `contributors.json`, then run `pnpm avatars` for their pictures.
 2. `pnpm check`, `pnpm pack:installer`, then `pnpm release > notes.md`.
 3. Commit everything except `releases.json`, tag it `v1.2.3`, push the tag, and make the GitHub
    release with `dist/SarDam-mac-arm64.dmg` and `notes.md`. Never rename the installer: the app and

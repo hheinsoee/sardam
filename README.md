@@ -8,7 +8,8 @@ appears in a small window that stays on top, in the language you choose. It also
 without a translation, for people who are deaf or hard of hearing.
 
 Everything runs on your own computer. Sound is never saved and never sent anywhere. Once a day the
-app asks GitHub whether there is a new version. You can turn that off.
+app asks GitHub whether there is a new version and whether a web address has changed. You can turn
+that off.
 
 > **Status: a test version.** It works on Macs with an Apple chip (M1 or newer) and macOS 14.2 or
 > later. Windows is next.

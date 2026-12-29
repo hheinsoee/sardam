@@ -237,3 +237,20 @@ offered first and shown at the top. When none does, the page says so and asks fo
 During the first setup, choosing the app in Thai also sets the translation to Thai.
 
 **Cost:** the GitHub API answers 60 requests an hour for each address. One press is one request.
+
+## D19. Web addresses live in `settings.json` on GitHub
+
+**Choice:** `settings.json` in the root of the repository holds the address behind every button that
+opens a web page, such as "Support SarDam". A copy is part of the app. The app reads the newest one
+from `main` together with the daily check for a new version, and with "Check now". Asked for by the
+owner on 2026-12-29.
+
+**How:** only names the app already knows and `https://` addresses count, anything else keeps the
+address that came with the app. The fetched addresses stay in memory, so there is no second copy that
+could become old. The landing page gets the same addresses when it is published.
+
+**Not in it:** where the app downloads updates from. That address is part of the code.
+
+**By hand:** `README.md` and `.github/FUNDING.yml` are shown by GitHub itself, so change the Support
+address there too. It is not the file with the choices of a user, which is also called
+`settings.json` but is in the user data folder.

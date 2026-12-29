@@ -1,6 +1,6 @@
 // The contract between the parts. Keep docs/architecture.md in step with this file.
 import type { LanguageCode, TargetCode } from './languages.js'
-import type { LINKS } from './links.js'
+import type { Links } from '../core/links.js'
 import type en from '../../locales/en.json' with { type: 'json' }
 
 /** Every text the user sees, by key. The keys are those of locales/en.json. */
@@ -221,7 +221,7 @@ export interface MainBridge {
   stopUpdate(): void
   installUpdate(): void
   openContributor(github: string): void
-  openLink(name: keyof typeof LINKS): void
+  openLink(name: keyof Links): void
   toggleListening(): void
   save(): Promise<boolean>
   clear(): Promise<boolean>

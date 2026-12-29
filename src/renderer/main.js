@@ -1,4 +1,4 @@
-/** @import { LINKS } from '../shared/links.js' */
+/** @import { Links } from '../core/links.js' */
 /** @import { IconName } from './icons.js' */
 /** @import { AppState, CatalogueModel, Line, LocaleChoice, MainBridge, ModelProblem, ModelRole } from '../shared/types.js' */
 import { clock } from '../core/transcript.js'
@@ -375,15 +375,19 @@ checkDaily.onchange = () => bridge.change({ checkUpdates: checkDaily.checked })
 $('open-update').onclick = () => open('update')
 for (const name of VIEWS) $(`tab-${name}`).onclick = () => open(name)
 for (const { name, github } of state.contributors) {
-  const button = make('button')
-  button.append(icon('external-link'), make('span', '', name))
+  const button = make('button', 'person')
+  const picture = make('img')
+  picture.alt = ''
+  picture.onerror = () => picture.replaceWith(icon('users')) // somebody who was added just now
+  picture.src = `people/${github}.png`
+  button.append(picture, make('span', '', name))
   button.onclick = () => bridge.openContributor(github)
   $('people').append(button)
 }
 for (const button of /** @type {NodeListOf<HTMLElement>} */ (
   document.querySelectorAll('[data-link]')
 )) {
-  const name = /** @type {keyof typeof LINKS} */ (button.dataset.link)
+  const name = /** @type {keyof Links} */ (button.dataset.link)
   button.onclick = () => bridge.openLink(name)
 }
 appLanguage.onchange = () => {
