@@ -284,6 +284,15 @@ the end of a sentence.
 
 **Not tested:** Windows, noisy rooms, several people at once, and regional accents.
 
+**A Whisper model trained for Burmese was tested too and not added:**
+[whisper-medium-myanmar](https://huggingface.co/chuuhtetnaing/whisper-medium-myanmar) (539 MB as
+`q5_0`) on the same 80 recordings got 58% of characters wrong and needed about 12 seconds for a
+recording, on a computer that was busy with other work. Part of that is a limit of whisper.cpp: it
+writes at most 220 tokens for one piece of sound, about 73 Burmese letters, and longer sentences are
+cut. Without the part after the cut 34% is still wrong.
+[whisper-burmese](https://huggingface.co/t-chon/whisper-burmese) was not tested. It is a larger model
+with the same limit, so it would be slower still.
+
 **Whisper is off for Burmese** (`avoid_lang` in `models.json`), approved by the owner on 2026-12-29.
 Somebody who chooses Burmese without this model sees one download button, not nonsense.
 
