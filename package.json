@@ -22,7 +22,7 @@
     "model:add": "node scripts/model.mjs add",
     "model:try": "node scripts/model.mjs try",
     "pack:dir": "electron-builder --dir",
-    "pack": "electron-builder"
+    "pack:installer": "electron-builder"
   },
   "prettier": {
     "semi": false,

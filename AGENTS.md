@@ -86,6 +86,7 @@ same change as the code.
 | `pnpm model:try <id> [from] [to]` | Translate a few sentences with a listed model |
 | `pnpm exec electron scripts/try-app.mjs …` | Run the real app with a sound file and save pictures. Usage is in the file |
 | `pnpm pack:dir` | Build an unpacked app for testing, in `dist/` |
+| `pnpm pack:installer` | Build the `.dmg` or the Windows installer, in `dist/` |
 
 On macOS, test computer sound with `pnpm pack:dir`, not `pnpm dev`. macOS gives
 the audio permission to the program that started the app, so under `pnpm dev` it
