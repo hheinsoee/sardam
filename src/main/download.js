@@ -53,6 +53,7 @@ export async function download({ request = fetch, pause = 2000, ...options }) {
     try {
       const headers = received ? { Range: `bytes=${received}-` } : undefined
       const response = await request(url, { headers, signal })
+      if (response.status === 404) throw new DownloadError('damaged') // trying again cannot help
       if (!response.ok || !response.body) throw new Error(`the server answered ${response.status}`)
       if (received && response.status !== 206) received = 0 // it sends the whole file again
       const output = await fs.open(part, received ? 'a' : 'w')
@@ -69,6 +70,7 @@ export async function download({ request = fetch, pause = 2000, ...options }) {
       }
     } catch (error) {
       signal.throwIfAborted()
+      if (error instanceof DownloadError) throw error
       if (/** @type {NodeJS.ErrnoException} */ (error).code === 'ENOSPC') {
         throw new DownloadError('no space')
       }

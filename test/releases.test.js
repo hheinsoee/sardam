@@ -9,7 +9,7 @@ import contributors from '../contributors.json' with { type: 'json' }
 import own from '../package.json' with { type: 'json' }
 import list from '../releases.json' with { type: 'json' }
 import { MODELS } from '../src/core/models.js'
-import { isNewer, isRelease, newerReleases } from '../src/core/releases.js'
+import { isNewer, isRelease, newerReleases, patchesFor } from '../src/core/releases.js'
 import { loadList, saveList } from '../src/main/model-list.js'
 import { fetchJson } from '../src/main/online.js'
 import { replaceApp } from '../src/main/replace-app.js'
@@ -50,6 +50,25 @@ test('newer releases: numbers, order, other computers and nonsense', () => {
     assert.deepEqual(newerReleases(data, '0.0.1', 'mac'), [])
 })
 
+test('the small files must lead from this version to the newest one', () => {
+  const release = (/** @type {string} */ version, /** @type {string} */ from, size = 10) => ({
+    ...entry,
+    version,
+    files: { mac: { size: 1000, sha256: 'a'.repeat(64), patch: { from, size, sha256: 'b'.repeat(64) } } }, // prettier-ignore
+  })
+  const [third, second] = [release('1.2.0', '1.1.0'), release('1.1.0', '1.0.0')]
+  const steps = (/** @type {any[]} */ releases, version = '1.0.0') =>
+    patchesFor(releases, version, 'mac').map((p) => `${p.from}>${p.version}`)
+  assert.ok(isRelease(third))
+  assert.ok(!isRelease(release('1.2.0', '../1')) && !isRelease(release('1.2.0', '1.1.0', 0.5)))
+  assert.deepEqual(steps([third, second]), ['1.0.0>1.1.0', '1.1.0>1.2.0'])
+  assert.deepEqual(steps([third], '1.1.0'), ['1.1.0>1.2.0'])
+  assert.deepEqual(steps([third, second], '0.9.0'), [])
+  assert.deepEqual(steps([third, { ...entry, version: '1.1.0' }]), [])
+  assert.deepEqual(steps([third, release('1.1.0', '1.0.0', 495)]), []) // not much smaller
+  assert.deepEqual(steps([]), [])
+})
+
 test('reading a file from our repository tries again, then gives up', async () => {
   let calls = 0
   const flaky = async () => (++calls < 3 ? Promise.reject(new Error('cut')) : Response.json([1]))
@@ -80,6 +99,7 @@ test('an update is found, downloaded, checked and not downloaded twice', async (
   const options = {
     version: '1.0.0',
     folder: path.join(folder(), 'update'),
+    app: null,
     onChange: () => {},
     request: async (url) => {
       if (url.endsWith('/releases.json')) {

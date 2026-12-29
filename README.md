@@ -7,9 +7,9 @@ Play a video, join a call or a lesson, or let people talk near the microphone. W
 appears in a small window that stays on top, in the language you choose. It also shows captions
 without a translation, for people who are deaf or hard of hearing.
 
-Everything runs on your own computer. Sound is never saved and never sent anywhere. Once a day the
-app asks GitHub whether there is a new version and whether a web address has changed. You can turn
-that off.
+Everything runs on your own computer. Sound is never saved and never sent anywhere. Every 6 hours
+the app asks GitHub whether there is a new version and whether a web address has changed. You can turn
+that off, and nothing is installed until you press Update.
 
 > **Status: a test version.** It works on Macs with an Apple chip (M1 or newer) and macOS 14.2 or
 > later. Windows is next.
