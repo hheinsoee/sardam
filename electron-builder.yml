@@ -5,6 +5,8 @@ files: [src/**, package.json, models.json, '!**/*.d.ts']
 extraResources:
   - { from: 'resources/engines/${platform}-${arch}', to: engines }
   - { from: LICENSE, to: LICENSE.txt }
+  - { from: node_modules/electron/dist/LICENSE, to: LICENSE.electron.txt }
+  - { from: node_modules/electron/dist/LICENSES.chromium.html, to: LICENSES.chromium.html }
 asar: true
 electronDist: node_modules/electron/dist # the copy pnpm installed, so packaging needs no download
 # Other programs may not run their own code inside our app and use its sound permission.
@@ -18,6 +20,7 @@ electronFuses:
 mac:
   category: public.app-category.productivity
   icon: resources/icon.icns
+  artifactName: ${productName}-mac-${arch}.${ext} # the landing page links to this name
   target: [{ target: dmg, arch: [arm64] }]
   minimumSystemVersion: '14.2'
   identity: '-' # signed on this computer only, until task 5.2 decides about an Apple certificate
