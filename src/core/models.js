@@ -1,6 +1,6 @@
 /** @import { CatalogueModel, Model, ModelKind, ModelRole } from '../shared/types.js' */
 import list from '../../models.json' with { type: 'json' }
-import { isLanguage, isLocaleCode } from '../shared/languages.js'
+import { isLanguage, isLocaleCode, knows } from '../shared/languages.js'
 
 /** The models the app offers, best first. They are recognised by SHA-256, never by file name. */
 export const MODELS = /** @type {CatalogueModel[]} */ (list.models)
@@ -34,7 +34,7 @@ function hasModelName(url) {
 export function mistakesIn(entry) {
   const { id, role, kind, name, licence, size, sha256, memory, url, page, prompt, about } =
     Object(entry)
-  const { languages, recommend_lang: best } = Object(entry)
+  const { languages, recommend_lang: best, avoid_lang: bad } = Object(entry)
   const kinds = isText(role) && Object.hasOwn(KINDS, role) ? KINDS[role] : []
   /** @type {[boolean, string][]} */
   const rules = [
@@ -58,6 +58,10 @@ export function mistakesIn(entry) {
     [
       best === undefined || (Array.isArray(best) && best.every(isLocaleCode)),
       'recommend_lang: a list of standard language codes (BCP 47), such as my or zh-Hant',
+    ],
+    [
+      bad === undefined || (role === 'speech' && Array.isArray(bad) && bad.every(isLocaleCode)),
+      'avoid_lang: for a speech model, a list of standard language codes (BCP 47)',
     ],
     [
       languages === undefined
@@ -107,9 +111,6 @@ export function keepOwned(next, current, owned) {
   )
   return [...next.filter((n) => !kept.some((k) => isTwin(n, k))), ...kept]
 }
-
-/** Most speech models know every language in the menu, some know only a few. @param {{ languages?: string[] }} model @param {string} language */
-export const knows = ({ languages }, language) => !languages || languages.includes(language)
 
 /**
  * The model to use for a role. A chosen model that does not know the language waits until it is

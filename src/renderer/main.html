@@ -36,29 +36,24 @@
     <main id="page-transcript">
       <section id="controls">
         <button id="toggle" class="primary"></button>
-        <div class="route">
-          <label class="stop">
-            <i data-icon="volume-2" class="if-system"></i
-            ><i data-icon="mic" class="if-microphone"></i>
-            <span data-t="source"></span>
-            <select id="source"></select
-            ><i data-icon="chevron-down" class="more"></i>
-          </label>
-          <i data-icon="arrow-right" class="to"></i>
-          <label class="stop">
-            <i data-icon="audio-lines"></i>
-            <span data-t="spokenLanguage"></span>
-            <select id="language"></select
-            ><i data-icon="chevron-down" class="more"></i>
-          </label>
-          <i data-icon="arrow-right" class="to"></i>
-          <label class="stop">
-            <i data-icon="languages"></i>
-            <span data-t="translateTo"></span>
-            <select id="target"></select
-            ><i data-icon="chevron-down" class="more"></i>
-          </label>
-        </div>
+        <label class="pick">
+          <i data-icon="volume-2" class="if-system"></i
+          ><i data-icon="mic" class="if-microphone"></i>
+          <select id="source"></select
+          ><i data-icon="chevron-down" class="more"></i>
+        </label>
+        <i data-icon="arrow-right" class="to"></i>
+        <label class="pick">
+          <i data-icon="audio-lines"></i>
+          <select id="language"></select
+          ><i data-icon="chevron-down" class="more"></i>
+        </label>
+        <i data-icon="arrow-right" class="to"></i>
+        <label class="pick">
+          <i data-icon="languages"></i>
+          <select id="target"></select
+          ><i data-icon="chevron-down" class="more"></i>
+        </label>
       </section>
       <div id="transcript">
         <div id="empty">
@@ -88,14 +83,16 @@
         <button id="list-address" class="address" data-link="models"></button>
         <p id="list-news" role="status"></p>
       </div>
-      <p id="setupText" data-t="setupText"></p>
+      <p id="setupText"></p>
       <button id="get" class="primary"></button>
       <h2><i data-icon="audio-lines"></i><span data-t="speechModel"></span></h2>
       <p id="none-for-speech" class="none-for"></p>
       <ul id="speech" class="models"></ul>
+      <button id="all-speech"></button>
       <h2><i data-icon="languages"></i><span data-t="translationModel"></span></h2>
       <p id="none-for-translation" class="none-for"></p>
       <ul id="translation" class="models"></ul>
+      <button id="all-translation"></button>
       <h2><i data-icon="file-plus"></i><span data-t="ownTitle"></span></h2>
       <p data-t="ownText"></p>
       <div class="actions">
@@ -144,9 +141,7 @@
       <h2><i data-icon="heart"></i><span data-t="support"></span></h2>
       <p data-t="supportText"></p>
       <div class="actions">
-        <button data-link="support" class="primary">
-          <i data-icon="heart"></i><span data-t="support"></span>
-        </button>
+        <button data-link="support"><i data-icon="heart"></i><span data-t="support"></span></button>
       </div>
       <h2><i data-icon="scale"></i><span data-t="licences"></span></h2>
       <p data-t="licenceApp"></p>

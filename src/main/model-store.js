@@ -34,8 +34,8 @@ export class ModelStore {
       }
       const model = this.known.find((m) => m.sha256 === entry.sha256)
       if (model) {
-        const { id, role, kind, name, prompt, languages } = model
-        return { id, role, kind, name, prompt, languages, ...place }
+        const { id, role, kind, name, prompt, languages, avoid_lang } = model
+        return { id, role, kind, name, prompt, languages, avoid_lang, ...place }
       }
     }
     if (format === 'lmgg') {

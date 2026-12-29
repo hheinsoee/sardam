@@ -66,6 +66,7 @@ language that a reviewer can read, and a normal sentence takes less than about 2
 | `page` | The web page of the model |
 | `prompt` | Optional, for `chat`: the exact request the model was trained on, with `{source}`, `{target}` and `{text}` |
 | `languages` | Only for a speech model that knows a few languages: their codes. The app uses it for these and nothing else |
+| `avoid_lang` | Only for a speech model: codes of spoken languages you tried and found useless. The app never uses the model for them |
 | `recommend_lang` | Codes of the languages you tried and found good, such as `["my", "th"]`: what is spoken for `speech`, the target for `translation`. The app offers the model first to people who chose one of them |
 | `about` | Why somebody would choose it, by language |
 

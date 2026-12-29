@@ -20,13 +20,14 @@ export class MainWindow {
       return
     }
     const window = new BrowserWindow({
-      width: 880,
-      height: 620,
-      minWidth: 780,
-      minHeight: 420,
+      width: 820,
+      height: 580,
+      minWidth: 700,
+      minHeight: 380,
       show: false,
       title: 'SarDam',
-      titleBarStyle: process.platform === 'darwin' ? 'hiddenInset' : 'default',
+      titleBarStyle: process.platform === 'darwin' ? 'hidden' : 'default',
+      trafficLightPosition: { x: 14, y: 13 }, // in the middle of our 40 px header
       webPreferences: {
         preload: path.join(import.meta.dirname, '../preload/main.cjs'),
         sandbox: true,

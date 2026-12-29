@@ -164,7 +164,9 @@ before listening starts, so the first line is not late.
 
 **`conformer-cli`** reads the number of samples and the samples from its input, and answers with the
 text and a zero, so no port is opened. It writes a space where the speaker paused. A model for one
-language lists it in `languages`, and `pickModel()` uses it only for that language. When somebody
+language lists it in `languages`, and `pickModel()` uses it only for that language. A model that writes
+nonsense for a language lists that one in `avoid_lang` and is never used for it. If nothing is left,
+the app asks for the download of a model that fits. When somebody
 chooses that spoken language, the app changes to it by itself.
 
 **VoxNexus-MT** runs in `voxnexus-mt-cli`. The app writes one line to its input and reads one

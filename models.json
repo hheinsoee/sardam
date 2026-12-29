@@ -13,6 +13,7 @@
       "url": "https://huggingface.co/ggerganov/whisper.cpp/resolve/main/ggml-large-v3-turbo-q5_0.bin",
       "page": "https://huggingface.co/ggerganov/whisper.cpp",
       "recommend_lang": ["en", "ja"],
+      "avoid_lang": ["my"],
       "about": {
         "en": "Accurate, and fast on a Mac with an Apple chip.",
         "my": "တိကျပြီး Apple chip ပါတဲ့ Mac မှာ မြန်ပါတယ်။"
@@ -29,6 +30,7 @@
       "memory": 0.4,
       "url": "https://huggingface.co/ggerganov/whisper.cpp/resolve/main/ggml-small-q5_1.bin",
       "page": "https://huggingface.co/ggerganov/whisper.cpp",
+      "avoid_lang": ["my"],
       "about": {
         "en": "For slower computers. It makes more mistakes.",
         "my": "ကွန်ပျူတာ နှေးရင် သုံးပါ။ အမှား ပိုများပါတယ်။"

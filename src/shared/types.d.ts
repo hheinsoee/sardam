@@ -118,6 +118,8 @@ export interface CatalogueModel {
   languages?: LanguageCode[]
   /** Codes of the languages it was tried with and is good at. For speech what is spoken, else the target. */
   recommend_lang?: string[]
+  /** Codes of spoken languages it was tried with and is useless for. The app never uses it for them. */
+  avoid_lang?: string[]
   /** Why somebody would choose it. English is shown where a translation is missing. */
   about: { en: string } & Partial<Record<string, string>>
 }
@@ -133,6 +135,7 @@ export interface Model {
   size: number
   prompt?: string
   languages?: LanguageCode[]
+  avoid_lang?: string[]
 }
 export interface Download {
   received: number

@@ -283,3 +283,21 @@ syllables. It writes numbers as words and no punctuation. A pause after an endin
 the end of a sentence.
 
 **Not tested:** Windows, noisy rooms, several people at once, and regional accents.
+
+**Whisper is off for Burmese** (`avoid_lang` in `models.json`), approved by the owner on 2026-12-29.
+Somebody who chooses Burmese without this model sees one download button, not nonsense.
+
+## D21. The main window is compact
+
+**Choice:** 13 px text, 28 px buttons and 40 px bars, approved by the owner on 2026-12-29, who found
+the first design too big. Still plain CSS ([D13](#d13-plain-javascript-without-a-build-step)): React
+with shadcn, React Native and a native window were considered, and none of them was needed for this.
+
+**Models:** a row shows the name, the size and the languages. A click shows the rest. The list shows
+the recommended model and the ones on this computer, and "Show all models" the others, so it stays
+short when the list grows.
+
+**What stays big:** the words in the transcript, and the height of Burmese lines. People who cannot
+hear read them, and Burmese letters touch when lines are close.
+
+**Gold** is for Start, the open tab, and the one button that a page or window is about.

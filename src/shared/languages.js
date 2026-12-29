@@ -81,3 +81,11 @@ export const joinerOf = (code) => (code === 'ja' || code === 'zh' ? '' : ' ')
  * @param {LanguageCode} from @param {TargetCode | 'none'} to @returns {to is TargetCode}
  */
 export const needsTranslation = (from, to) => to !== 'none' && to.split('-')[0] !== from
+
+/**
+ * Most speech models know every language in the menu, some know only a few, and some write nonsense
+ * for a language they claim to know.
+ * @param {{ languages?: string[], avoid_lang?: string[] }} model @param {string} language
+ */
+export const knows = ({ languages, avoid_lang: bad }, language) =>
+  (!languages || languages.includes(language)) && !bad?.includes(language)

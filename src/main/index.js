@@ -16,11 +16,11 @@ import path from 'node:path'
 import contributors from '../../contributors.json' with { type: 'json' }
 import { LINKS, readLinks } from '../core/links.js'
 import { localeFor } from '../core/locales.js'
-import { bestFor, fileNameOf, keepOwned, knows, readList, recommended } from '../core/models.js'
+import { bestFor, fileNameOf, keepOwned, readList, recommended } from '../core/models.js'
 import { Session } from '../core/session.js'
 import { DEFAULTS, parseSettings } from '../core/settings.js'
 import { day, toText } from '../core/transcript.js'
-import { isLocaleCode, isTarget, needsTranslation } from '../shared/languages.js'
+import { isLocaleCode, isTarget, knows, needsTranslation } from '../shared/languages.js'
 import { DownloadError, download } from './download.js'
 import {
   ChatTranslationEngine,
@@ -159,11 +159,6 @@ function run() {
     // nothing about the reader, because most people know the word for it.
     const isSetup = !state.models.ready.translation && !next.target && chosen !== before.uiLanguage
     if (isSetup && chosen !== 'en' && isTarget(chosen)) settings.target = chosen
-    if (settings.language !== before.language && !next.speechModel) {
-      // A model made for this language is better than one that knows a little of every language.
-      const special = state.models.installed.find((m) => m.languages?.includes(settings.language))
-      if (special) settings.speechModel = special.file
-    }
     saveSettings(settingsFile, settings)
     update({ settings, locale: locales.get(chosen), locales: locales.choices })
     if (
@@ -278,7 +273,11 @@ function run() {
       })
       show(null)
       if (role === 'translation') change({ translationModel: file })
-      else if (knows(model, state.settings.language)) change({ speechModel: file })
+      // When no other model knew the language this one is used anyway, and the choice for the other
+      // languages stays as it was.
+      else if (state.models.ready.speech && knows(model, state.settings.language)) {
+        change({ speechModel: file })
+      }
       await checkModels()
     } catch (error) {
       if (stopper.signal.aborted) show(null)

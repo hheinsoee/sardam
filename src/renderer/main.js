@@ -3,7 +3,7 @@
 /** @import { IconName } from './icons.js' */
 /** @import { AppState, CatalogueModel, Line, LocaleChoice, MainBridge, ModelProblem, ModelRole } from '../shared/types.js' */
 import { clock } from '../core/transcript.js'
-import { isLanguage, isTarget, languageName } from '../shared/languages.js'
+import { isLanguage, isTarget, knows, languageName } from '../shared/languages.js'
 import { $, fillLanguages, inside, isNewLocale, label, make, translatePage } from './dom.js'
 import { drawIcons, face, icon } from './icons.js'
 
@@ -25,6 +25,8 @@ let state = await bridge.state()
 const VIEWS = /** @type {const} */ (['transcript', 'models', 'about'])
 /** The open page. The models page opens by itself when a model is missing. @type {typeof VIEWS[number]} */
 let view = 'transcript'
+/** The lists that show every model, not only the ones that matter now. @type {Set<ModelRole>} */
+const opened = new Set()
 /** The file somebody just chose, when it cannot be used. @type {{ file: string, problem: ModelProblem } | null} */
 let refused = null
 const text = () => state.locale.texts
@@ -86,14 +88,21 @@ function drawModels(role) {
   while (list.children.length > listed.length + own.length) list.lastElementChild?.remove()
   while (list.children.length < listed.length + own.length) list.append(modelRow())
 
-  /** @param {number} index @param {{ name: string, about: string, facts: string, problem?: boolean, mark?: string, progress?: number }} show @param {[IconName, string] | null} action @param {() => void} [onclick] */
+  /** @param {number} index @param {{ id: string, name: string, facts: string, about: string, licence?: string, page?: string, problem?: boolean, mark?: string, progress?: number }} show @param {[IconName, string] | null} action @param {() => void} [onclick] */
   function fill(index, show, action, onclick) {
     const row = /** @type {HTMLElement} */ (list.children[index])
+    if (row.dataset.id !== show.id) {
+      row.dataset.id = show.id
+      row.querySelector('details')?.removeAttribute('open') // it was opened for another model
+    }
     row.classList.toggle('failed', !!show.problem)
     row.classList.toggle('used', show.mark === t.inUse)
     inside(row, '.name').textContent = show.name
-    inside(row, '.about').textContent = show.about
     inside(row, '.facts').textContent = show.facts
+    inside(row, '.about').textContent = show.about
+    inside(row, '.licence').textContent = show.licence ?? ''
+    inside(row, '.address').textContent = show.page ? short(show.page) : ''
+    inside(row, '.address').onclick = () => bridge.openModelPage(show.id)
     inside(row, '.mark').textContent = show.mark ?? ''
     const bar = /** @type {HTMLProgressElement} */ (inside(row, 'progress'))
     bar.hidden = show.progress === undefined
@@ -104,29 +113,27 @@ function drawModels(role) {
     button.onclick = onclick ?? null
   }
   const { language } = state.settings
-  /** Somebody who picks a model that knows only Burmese wants to hear Burmese. @param {string} file @param {LanguageCode[]} [knows] */
-  const use = (file, knows) => () => {
+  /** Somebody who picks a model that knows only Burmese wants to hear Burmese. @param {string} file @param {LanguageCode[]} [only] */
+  const use = (file, only) => () => {
     if (role === 'translation') return bridge.change({ translationModel: file })
-    const isKnown = !knows || knows.includes(language)
-    bridge.change({ speechModel: file, language: isKnown ? language : knows[0] })
+    const isKnown = !only || only.includes(language)
+    bridge.change({ speechModel: file, language: isKnown ? language : only[0] })
   }
 
+  let others = 0
   for (const [index, { id, url, page, name, about, licence, ...model }] of listed.entries()) {
     const languages = (model.recommend_lang ?? [])
       .filter((code) => isLanguage(code) || isTarget(code))
       .map((code) => languageName(code, state))
+    const goodFor = languages.length ? ` · ${t.goodFor} ${languages.join(', ')}` : ''
     const show = {
+      id,
       name,
+      facts: size(model.size) + goodFor,
       about: about[state.settings.uiLanguage] ?? about.en,
-      facts: `${size(model.size)} · ${licence}`,
+      licence,
+      page,
     }
-    const goodFor = inside(list.children[index], '.good-for')
-    goodFor.hidden = !languages.length
-    goodFor.textContent = `${t.goodFor} ${languages.join(', ')}`
-    const address = inside(list.children[index], '.address')
-    address.hidden = false
-    address.textContent = short(page)
-    address.onclick = () => bridge.openModelPage(id)
     const file = installed.find((m) => m.id === id)?.file
     const download = downloads[id]
     // Not for somebody whose model is good at this language too. It would only raise doubts.
@@ -134,8 +141,13 @@ function drawModels(role) {
     const inUse = catalogue.find((m) => m.id === ready[role]?.id)
     const isFine = !!ready[role] && (!inUse || !!inUse.recommend_lang?.includes(code))
     inside(list.children[index], '.tag').hidden = isFine || recommended[role] !== id
+    const matters = !!file || !!download || recommended[role] === id
+    list.children[index].toggleAttribute('hidden', !matters && !opened.has(role))
+    if (!matters) others++
     if (ready[role]?.id === id) fill(index, { ...show, mark: t.inUse }, null)
-    else if (file) fill(index, show, ['check', t.use], use(file, model.languages))
+    else if (role === 'speech' && !model.languages && !knows(model, language)) {
+      fill(index, { ...show, mark: t.notForLanguage }, null)
+    } else if (file) fill(index, show, ['check', t.use], use(file, model.languages))
     else if (!url) fill(index, show, ['external-link', t.openPage], () => bridge.openModelPage(id))
     else if (!download) fill(index, show, ['download', t.download], () => bridge.download([id]))
     else if (download.problem) {
@@ -152,32 +164,31 @@ function drawModels(role) {
   for (const [index, { name, file, size: bytes }] of own.entries()) {
     const at = listed.length + index
     const isUsed = ready[role]?.file === file
+    list.children[at].removeAttribute('hidden')
     inside(list.children[at], '.tag').hidden = true
-    inside(list.children[at], '.good-for').hidden = true
-    inside(list.children[at], '.address').hidden = true
-    const show = { name, about: t.own, facts: `${size(bytes)} · ${file}` }
+    const show = { id: file, name, facts: `${size(bytes)} · ${file}`, about: t.own }
     if (isUsed) fill(at, { ...show, mark: t.inUse }, null)
     else fill(at, show, ['check', t.use], use(file))
   }
+  const all = $(`all-${role}`)
+  const isOpen = opened.has(role)
+  all.hidden = !others
+  all.ariaExpanded = String(isOpen)
+  face(all, 'chevron-down', isOpen ? t.showFewer : `${t.showAll} (${listed.length + own.length})`)
 }
 
 function modelRow() {
   const row = make('li')
-  const words = make('div')
+  const details = make('details') // the facts to choose by are always there, the rest after a click
+  const summary = make('summary')
   const title = make('h3')
   const tag = make('span', 'tag')
   tag.dataset.t = 'recommended'
   tag.textContent = text().recommended
   title.append(make('span', 'name'), tag)
-  words.append(
-    title,
-    make('p', 'about'),
-    make('p', 'good-for'),
-    make('p', 'facts'),
-    make('button', 'address'),
-    make('progress'),
-  )
-  row.append(words, make('span', 'mark'), make('button', 'action'))
+  summary.append(icon('chevron-down'), title, make('p', 'facts'))
+  details.append(summary, make('p', 'about'), make('p', 'licence'), make('button', 'address'))
+  row.append(details, make('span', 'mark'), make('button', 'action'), make('progress'))
   return row
 }
 
@@ -230,6 +241,9 @@ function draw() {
     fillLanguages(language, target, state)
     fillAppLanguages()
     label('app-language', t.appLanguage)
+    label('source', t.source)
+    label('language', t.spokenLanguage)
+    label('target', t.translateTo)
     for (const id of ['list-news', 'update-news']) $(id).textContent = '' // in the old language
   }
   for (const name of VIEWS) {
@@ -249,6 +263,8 @@ function draw() {
   $('setupTitle').textContent = isMissing ? t.setupTitle : t.modelsTitle
   $('checking').hidden = !models.checking
   $('setupText').hidden = !isMissing
+  const isOtherLanguage = !models.ready.speech && models.installed.some((m) => m.role === 'speech')
+  $('setupText').textContent = isOtherLanguage ? t.setupLanguage : t.setupText
   const waiting = models.needed.filter((id) => !isRunning(id))
   const bytes = models.catalogue.reduce((sum, m) => sum + (waiting.includes(m.id) ? m.size : 0), 0)
   $('get').hidden = !waiting.length || models.checking
@@ -367,6 +383,12 @@ $('choose').onclick = async () => {
   draw()
 }
 $('folder').onclick = bridge.openModelsFolder
+for (const role of /** @type {const} */ (['speech', 'translation'])) {
+  $(`all-${role}`).onclick = () => {
+    if (!opened.delete(role)) opened.add(role)
+    drawModels(role)
+  }
+}
 $('refresh').onclick = async () => {
   const button = /** @type {HTMLButtonElement} */ ($('refresh'))
   const news = $('list-news')

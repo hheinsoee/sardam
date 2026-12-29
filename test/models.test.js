@@ -11,7 +11,7 @@ import {
   pickModel,
   recommended,
 } from '../src/core/models.js'
-import { isLanguage, isTarget } from '../src/shared/languages.js'
+import { LANGUAGES, isLanguage, isTarget } from '../src/shared/languages.js'
 
 // These messages are for people who add a model to models.json.
 for (const model of MODELS) {
@@ -43,6 +43,7 @@ test('a list from the internet: entries this version cannot use are left out', (
     { ...first, id: 'i', sha256: '3'.repeat(64), recommend_lang: ['Burmese'] },
     { ...first, id: 'j', sha256: '4'.repeat(64), languages: ['xx'] },
     { ...first, id: 'k', sha256: '5'.repeat(64), kind: 'conformer' }, // which languages?
+    { ...first, id: 'l', sha256: '6'.repeat(64), avoid_lang: 'my' },
     first, // twice
   ]
   assert.deepEqual(readList({ models: [...MODELS, ...wrong] }), MODELS)
@@ -70,7 +71,17 @@ test('a speech model that knows one language is used only for that language', ()
   assert.equal(pickModel(installed, 'speech', 's.bin', 'my'), small)
   assert.equal(pickModel([burmese], 'speech', 'b.gguf', 'en'), null)
   assert.equal(recommended('speech', 8, 'my')?.id, 'myanmar-asr-f16')
+  // One that writes nonsense for a language is never used for it, even when somebody chose it.
+  const useless = { ...whisper, avoid_lang: ['my'] }
+  assert.equal(pickModel([useless, burmese], 'speech', 'w.bin', 'my'), burmese)
+  assert.equal(pickModel([useless], 'speech', 'w.bin', 'my'), null)
+  assert.equal(pickModel([useless], 'speech', 'w.bin', 'en'), useless)
   assert.equal(recommended('speech', 8, 'th')?.kind, 'whisper')
+})
+test('there is a speech model to download for every spoken language', () => {
+  for (const code of Object.keys(LANGUAGES)) {
+    assert.ok(recommended('speech', 8, code), `every speech model on the list avoids ${code}`)
+  }
 })
 test('the recommended model fits the memory of the computer', () => {
   const model = (/** @type {string} */ id, /** @type {number} */ memory, url = 'https://x/a.bin') =>
